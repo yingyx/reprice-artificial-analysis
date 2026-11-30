@@ -41,6 +41,13 @@ async function test() {
     ['Example (> 100K tokens)', '$2', '$60']
   ], 'data-plan-panel="go"');
   assert.equal(Object.keys(monthlyCredits(openCode, { group: 'opencode', tier: 'go' }).models).length, 2);
+  const consoleTable = table([
+    ['Model', 'Relative request allowances', 'Est. requests / 5 hr', 'Monthly limit'],
+    ['Example', '', '50 250 Go: 50; Go Plus: 250', '$15 $45 Go: $15; Go Plus: $45'],
+    ['', '100 1000', '']
+  ]);
+  const plus = monthlyCredits('', { group: 'opencode', tier: 'go-plus' }, consoleTable);
+  assert.deepEqual(plus.models.example, { model: 'Example', period: 'month', usd: 45, requestsPerFiveHours: 250 });
 
   const rates = googleRates(table([
     ['Model', 'Type', 'Region', 'Price', 'Cache read'],

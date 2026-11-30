@@ -122,7 +122,9 @@ async function prepare({ providers, sources, checkpoints = {}, pending = {}, for
     const errors = pages.filter(page => page.error).map(({ url, error }) => ({ url, error }));
     const primary = pages.find(page => provider.table ? page.url.includes('modeldial.com')
       : page.url === 'https://opencode.ai/docs/go' || page.url === 'https://commandcode.ai/docs/plans/goat');
-    const table = primary && (provider.table ? modelDial(primary.html, provider) : monthlyCredits(primary.html, provider));
+    const consolePage = provider.group === 'opencode' && pages.find(page => page.url === 'https://opencode.ai/go');
+    const table = primary && (provider.table ? modelDial(primary.html, provider)
+      : monthlyCredits(primary.html, provider, consolePage?.html));
     if (primary && !table && !primary.error) errors.push({ url: primary.url, error: 'Expected pricing table is missing or ambiguous' });
     const additional = pages.filter(page => page !== primary).map(page => ({
       url: page.url, signals: supplementalSignals(page.html, provider.group)

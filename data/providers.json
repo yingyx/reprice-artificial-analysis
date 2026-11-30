@@ -7,11 +7,11 @@
       "pages": [
         {
           "url": "https://opencode.ai/go",
-          "expect": "plan price, per-model request counts (5h/weekly/monthly), limited-time promo banners"
+          "expect": "Go column in the public models table: per-model five-hour estimates, monthly USD limits and limited-time offers"
         },
         {
           "url": "https://opencode.ai/docs/go",
-          "expect": "usage limits table, per-model $/1M prices and monthly usage $ value"
+          "expect": "Go monthly fee and usage policy. The public console lists model limits when the docs link out to it."
         }
       ],
       "group": "opencode",
@@ -23,11 +23,11 @@
       "pages": [
         {
           "url": "https://opencode.ai/go",
-          "expect": "Go Plus tier price and included models; distinguish Go from Go Plus"
+          "expect": "Go Plus column in the public models table: per-model five-hour estimates, monthly USD limits and limited-time offers"
         },
         {
           "url": "https://opencode.ai/docs/go",
-          "expect": "Go Plus per-model monthly USD allowances and 5-hour/weekly limits; do not scale Go allowances uniformly"
+          "expect": "Go Plus monthly fee and usage policy. Use the published Plus limits for each model."
         }
       ],
       "group": "opencode",

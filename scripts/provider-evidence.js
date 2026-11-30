@@ -68,13 +68,37 @@ function modelDial(html, provider) {
   return { fee, currency, models };
 }
 
-function monthlyCredits(html, provider) {
+function openCodeConsoleModels(html, tier) {
+  const table = tables(html).find(({ rows: [header] }) => header[0] === 'Model' &&
+    header.includes('Est. requests / 5 hr') && header.at(-1) === 'Monthly limit');
+  if (!table) return null;
+  const tierName = tier === 'go-plus' ? 'Go Plus' : 'Go';
+  const field = new RegExp('\\b' + tierName + ':\\s*(\\$?' + NUMBER + '|∞)(?=\\s|;|$)');
+  const models = {};
+  for (const [model, , requests, limit] of table.rows.slice(1)) {
+    if (!model) continue; // The chart legend is rendered as an unlabeled table row.
+    const cap = limit?.match(field)?.[1];
+    const window = requests?.match(field)?.[1];
+    const key = model.toLowerCase();
+    if (!cap || !window || Object.hasOwn(models, key)) return null;
+    models[key] = {
+      model, period: 'month',
+      usd: cap.startsWith('$') ? number(cap.slice(1)) : null,
+      ...(cap === '∞' && { availability: 'Unlimited' }),
+      requestsPerFiveHours: window === '∞' ? 'Unlimited' : number(window)
+    };
+  }
+  return Object.keys(models).length ? models : null;
+}
+
+function monthlyCredits(html, provider, consoleHtml = '') {
   const needle = provider.group === 'opencode' ? 'Monthly limit' : 'Monthly credits';
   const all = tables(html);
   const selected = all.filter(table => table.rows[0].at(-1) === needle &&
     (provider.group !== 'opencode' || table.wrapper.includes('data-plan-panel="' + provider.tier + '"')));
-  if (!selected.length) return null;
-  const models = {};
+  const models = selected.length ? {} :
+    provider.group === 'opencode' ? openCodeConsoleModels(consoleHtml, provider.tier) : null;
+  if (!models) return null;
   for (const { rows } of selected) {
     for (const [model, ...cells] of rows.slice(1)) {
       // Context bands share a normalized model name but have different rates.
