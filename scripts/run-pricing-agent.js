@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
@@ -16,6 +17,7 @@ const provider = process.env.AGENT_PROVIDER_ID || model.split('/')[0];
 const options = { apiKey: '{env:AGENT_API_KEY}' };
 if (process.env.AGENT_BASE_URL) options.baseURL = process.env.AGENT_BASE_URL;
 const config = { provider: { [provider]: { options } }, agent: { build: { steps: 12 } } };
+const toolOutput = path.join(os.homedir(), '.local', 'share', 'opencode', 'tool-output', '*');
 
 for (const id of process.argv.slice(2)) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('Invalid source id');
@@ -23,7 +25,8 @@ for (const id of process.argv.slice(2)) {
   const output = dir + '/results/' + id + '.json';
   const permissions = {
     '*': 'deny',
-    read: { '*': 'deny', [input]: 'allow', ['**/' + input]: 'allow' },
+    read: { '*': 'deny', [input]: 'allow', ['**/' + input]: 'allow', [toolOutput]: 'allow' },
+    external_directory: { '*': 'deny', [toolOutput]: 'allow' },
     edit: { '*': 'deny', [output]: 'allow', ['**/' + output]: 'allow' },
     webfetch: 'allow'
   };
