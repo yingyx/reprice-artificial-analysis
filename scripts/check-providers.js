@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { plainText, modelKey, modelDial, monthlyCredits } = require('./provider-evidence.js');
-const { officialRequests, estimateSource, managedModels } = require('./source-estimates.js');
+const { officialRequests, estimateSource, managedModels, monthly } = require('./source-estimates.js');
 
 const SOURCE_ID = /^[a-z0-9][a-z0-9-]*$/;
 const MAX_GROUP_SIZE = 3;
@@ -79,6 +79,18 @@ function plannedBatches(records) {
   return batches;
 }
 
+function allowanceCalculations(table, profile) {
+  if (table?.currency !== '$' || !(table.fee > 0)) return null;
+  const rules = new Map((profile?.nameIncludes || []).map(entry => [modelKey(entry.match), entry.rule]));
+  return Object.fromEntries(Object.entries(table.models).flatMap(([key, row]) => {
+    const monthlyUsd = monthly(row, 'usd');
+    if (!monthlyUsd) return [];
+    const current = rules.get(modelKey(row.model));
+    return [[key, { monthlyUsd, multiplier: Number((table.fee / monthlyUsd).toFixed(6)),
+      ...(current?.type === 'multiplier' && { currentMultiplier: current.value }) }]];
+  }));
+}
+
 async function prepare({ providers, sources, checkpoints = {}, pending = {}, forced = [], forceAll = false,
   brief = '', fetchText = fetchPage, now = new Date().toISOString() }) {
   const current = byId(sources);
@@ -147,7 +159,8 @@ async function prepare({ providers, sources, checkpoints = {}, pending = {}, for
         dependencies?.parsed, effectiveRates]) : null,
       profile: estimate.changed ? estimate.profile : profile,
       evidence: {
-        provider, table, additional, official: dependencies?.parsed, officialUrls: optional[provider.group]?.urls,
+        provider, table, calculations: allowanceCalculations(table, profile), additional,
+        official: dependencies?.parsed, officialUrls: optional[provider.group]?.urls,
         errors: [...errors, ...(dependencies?.errors || [])], brief, runStartedAt: now
       }
     };

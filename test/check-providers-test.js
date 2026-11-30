@@ -29,6 +29,7 @@ async function test() {
   } });
   assert.equal(fetched, 1, 'tiers sharing a page fetch it once');
   assert.equal(modelDial(fixtures(), providers[0]).models.modela.period, 'month', 'cell unit wins over heading');
+  assert.deepEqual(initial.records[0].evidence.calculations.modela, { monthlyUsd: 30, multiplier: 0.666667 });
   const older = fixtures().replace('Weekly allowance', 'Weekly usage 100M tokens · USD').replace(quota(30), '≈ 1.46 Per $1 ≈ 32M tokens');
   assert.equal(modelDial(older, providers[0]).models.modela.millionTokens, 146);
   const checkpoints = Object.fromEntries(initial.records.map(record => [record.id, record]));

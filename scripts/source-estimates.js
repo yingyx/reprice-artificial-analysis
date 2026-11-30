@@ -155,4 +155,4 @@ function estimateSource(profile, table, official) {
   return { profile: result, changed: !isDeepStrictEqual(profile, result), complete };
 }
 
-module.exports = { officialRequests, estimateSource, managedModels };
+module.exports = { officialRequests, estimateSource, managedModels, monthly };
