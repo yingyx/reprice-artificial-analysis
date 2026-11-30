@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { plainText, modelKey, modelDial, monthlyCredits } = require('./provider-evidence.js');
-const { officialRequests, estimateSource, managedModels, monthly } = require('./source-estimates.js');
+const { officialRequests, estimateSource, managedModels, monthly, reconcilePublished } = require('./source-estimates.js');
 
 const SOURCE_ID = /^[a-z0-9][a-z0-9-]*$/;
 const MAX_GROUP_SIZE = 3;
@@ -145,9 +145,14 @@ async function prepare({ providers, sources, checkpoints = {}, pending = {}, for
     const ordinaryModels = Object.fromEntries(Object.entries(table?.models || {}).filter(([key]) => !managed.includes(key)).sort());
     const ready = !!table && !errors.length;
     const fingerprint = ready ? hash([table.fee, table.currency, ordinaryModels, table.requests, table.offers, additional]) : null;
-    const verified = previous?.agentFingerprint === fingerprint && previous?.version === profileHash(profile);
-    const needsAgent = forceAll || forced.includes(id) || !profile || (ready && !verified);
+    const checkpointVerified = previous?.agentFingerprint === fingerprint && previous?.version === profileHash(profile);
+    const requested = forceAll || forced.includes(id);
     const estimate = estimateSource(profile, table, dependencies?.parsed);
+    const estimatedProfile = estimate.changed ? estimate.profile : profile;
+    const calculated = !requested && ready && !additional.some(page => page.signals.length) &&
+      reconcilePublished(estimatedProfile, table, provider);
+    const verified = checkpointVerified || !!calculated;
+    const needsAgent = requested || !profile || (ready && !verified);
     const inputRows = Object.fromEntries(Object.entries(table?.models || {}).sort());
     const relevantDate = now.slice(0, 10);
     const effectiveRates = Object.values(dependencies?.parsed?.rates || {}).flat()
@@ -155,9 +160,10 @@ async function prepare({ providers, sources, checkpoints = {}, pending = {}, for
     return {
       id, group: provider.group, version: profileHash(profile), agentFingerprint: fingerprint, needsAgent,
       verified, estimateComplete: !managed.length || estimate.complete, estimateChanged: estimate.changed,
+      quoteChanged: !!calculated && calculated !== estimatedProfile,
       evidenceFingerprint: ready ? hash([table.fee, table.currency, inputRows, table.requests, table.offers, additional,
         dependencies?.parsed, effectiveRates]) : null,
-      profile: estimate.changed ? estimate.profile : profile,
+      profile: calculated || estimatedProfile,
       evidence: {
         provider, table, calculations: allowanceCalculations(table, profile), additional,
         official: dependencies?.parsed, officialUrls: optional[provider.group]?.urls,
@@ -188,6 +194,7 @@ async function main(dir) {
   }
   console.log(plan.records.map(record => record.id + '  ' + (record.skipped || [
     record.needsAgent ? 'agent' : 'no agent', record.estimateChanged && 'estimate updated',
+    record.quoteChanged && 'published allowance updated',
     record.evidence.errors.length && record.evidence.errors.map(error => error.error).join(', ')
   ].filter(Boolean).join(', '))).join('\n'));
   if (process.env.GITHUB_OUTPUT) {

@@ -84,6 +84,25 @@ async function test() {
   assert.equal(googleEstimate.complete, false);
   assert.equal(googleEstimate.profile.nameIncludes[0].rule.value, 0.159792);
   assert.equal(googleEstimate.profile.nameIncludes.length, 1);
+
+  const kimi = {
+    id: 'kimi-plus', monthlyFee: 14.746846, manualRatio: 0.2, defaultRule: { type: 'multiplier', value: 0.2 },
+    nameIncludes: [
+      { match: 'kimi k3.1 pro highspeed', rule: { type: 'exclude' } },
+      { match: 'kimi k3.1 pro', rule: { type: 'multiplier', value: 0.2 } }
+    ]
+  };
+  const kimiProvider = { sourceId: kimi.id, group: 'kimi', table: 'Kimi', tier: 'Plus', poolPeriod: 'month', pages: [{ url }] };
+  const kimiRows = [['Weekly allowance', 'Plus $14.75 / mo'], ['K3.1 Pro', quota(74.5)]];
+  const kimiPlan = rows => prepare({ providers: [kimiProvider], sources: { sources: [kimi] },
+    fetchText: async () => table(rows, 'aria-label="Kimi allowances, weekly"') });
+  const [quoted] = (await kimiPlan(kimiRows)).records;
+  assert.equal(quoted.needsAgent, false);
+  assert.equal(quoted.verified, true);
+  assert.equal(quoted.profile.manualRatio, 0.197944);
+  assert.deepEqual(quoted.profile.nameIncludes[0], kimi.nameIncludes[0]);
+  const [unmapped] = (await kimiPlan([...kimiRows, ['New model', quota(50)]])).records;
+  assert.equal(unmapped.needsAgent, true);
   console.log('provider evidence tests passed');
 }
 

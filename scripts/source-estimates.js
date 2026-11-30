@@ -9,6 +9,9 @@ const MONTHLY_FACTOR = { week: 52 / 12, month: 1 };
 const GOOGLE_MODELS = ['Gemini 4 Hydrogen', 'Gemini 4 Carbon'];
 const LUNA_BASIS = 'Proxy from same-tier GPT-6.1 Sol and Plus local message ranges';
 const GOOGLE_BASIS = 'Proxy from ModelDial token projection and global Standard cache-read rate';
+const PUBLISHED_BASELINE = new Map([
+  ['Google', 'gemini4argon'], ['Kimi', 'k31pro'], ['MiMo', 'mimov26pro'], ['MiniMax', 'minimaxm31flash']
+]);
 
 function managedModels(id) {
   if (settings.codex.sourceIds.includes(id)) return [settings.codex.target];
@@ -155,4 +158,59 @@ function estimateSource(profile, table, official) {
   return { profile: result, changed: !isDeepStrictEqual(profile, result), complete };
 }
 
-module.exports = { officialRequests, estimateSource, managedModels, monthly };
+function reconcilePublished(profile, table, provider) {
+  const baseline = PUBLISHED_BASELINE.get(provider.table);
+  if (!baseline || !profile || table.currency !== '$' || !positive(table.fee) || !positive(profile.monthlyFee) ||
+      table.fee.toFixed(2) !== profile.monthlyFee.toFixed(2) || Object.keys(profile.rules || {}).length ||
+      profile.defaultRule?.type !== 'multiplier' || profile.defaultRule.value !== profile.manualRatio) return null;
+
+  const managed = new Set(managedModels(profile.id).map(modelKey));
+  if (profile.promos?.some(entry => !managed.has(modelKey(entry.match)))) return null;
+  // ModelDial's Kimi table omits the brand prefix used by the extension's rules.
+  const keyFor = label => provider.table === 'Kimi' ? modelKey(label).replace(/^kimi/, '') : modelKey(label);
+  const paid = new Map();
+  for (const row of Object.values(table.models)) {
+    const key = keyFor(row.model);
+    const usd = monthly(row, 'usd');
+    if (!usd || managed.has(key)) continue;
+    if (paid.has(key)) return null;
+    paid.set(key, { model: row.model, usd, value: Number((profile.monthlyFee / usd).toFixed(6)) });
+  }
+  const baselineRule = profile.nameIncludes?.find(entry => keyFor(entry.match) === baseline)?.rule;
+  if (!paid.has(baseline) || baselineRule?.type !== 'multiplier' || baselineRule.value !== profile.manualRatio) return null;
+
+  const existing = new Set();
+  const nameIncludes = [];
+  for (const entry of profile.nameIncludes) {
+    const key = keyFor(entry.match);
+    if (existing.has(key)) return null;
+    existing.add(key);
+    const quote = paid.get(key);
+    if (managed.has(key) || (entry.rule.type === 'exclude' && !quote)) {
+      nameIncludes.push(entry);
+      continue;
+    }
+    if (!quote || entry.estimateKind || entry.rule.type !== 'multiplier') return null;
+    nameIncludes.push({ ...entry, rule: { ...entry.rule, value: quote.value } });
+  }
+  for (const [key, quote] of paid) {
+    if (existing.has(key)) continue;
+    // Neon is a separately measured Antigravity model with its own published dollar allowance.
+    if (provider.table !== 'Google' || key !== 'gemini4neon' ||
+      [...existing].some(match => key.includes(match) || match.includes(key))) return null;
+    nameIncludes.push({ match: quote.model.toLowerCase(), rule: { type: 'multiplier', value: quote.value } });
+  }
+  const manualRatio = paid.get(baseline).value;
+  if (manualRatio === profile.manualRatio && isDeepStrictEqual(nameIncludes, profile.nameIncludes)) return profile;
+  const allowances = Array.from(paid.values(), ({ model, usd }) => model + ' $' + Number(usd.toFixed(6))).join(', ');
+  const source = provider.pages[0].url;
+  const notes = `ModelDial third-party estimate from ${source}, ${provider.table} tier ${provider.tier}. ` +
+    `Monthly fee $${profile.monthlyFee}. Per-model API-equivalent USD per month: ${allowances}. ` +
+    'Weekly allowances were converted by 52/12. Monthly pools were used as published. ' +
+    'Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. ' +
+    'Realized value depends on workload, caching, and short-window quotas.' +
+    (provider.table === 'Google' ? ' Hydrogen and Carbon proxy inputs are described in data/estimates.json.' : '');
+  return { ...profile, manualRatio, defaultRule: { ...profile.defaultRule, value: manualRatio }, nameIncludes, notes };
+}
+
+module.exports = { officialRequests, estimateSource, managedModels, monthly, reconcilePublished };
