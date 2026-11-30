@@ -8,8 +8,8 @@
   // script release. Candidate mirrors are tried in order (GitHub raw is
   // authoritative; jsDelivr fastly/testingcf domains are the usual
   // mainland-China-reachable fallbacks). Successful URL is remembered so
-  // subsequent refreshes skip dead mirrors. All failures degrade silently
-  // to the bundled snapshot in RAA.SOURCES.
+  // subsequent refreshes skip dead mirrors. Failed refreshes leave the
+  // active snapshot in place.
   var REMOTE_URLS = [
     'https://raw.githubusercontent.com/yingyx/reprice-artificial-analysis/main/data/sources.json',
     'https://fastly.jsdelivr.net/gh/yingyx/reprice-artificial-analysis@main/data/sources.json',
@@ -21,6 +21,7 @@
   var MAX_SOURCES = 100;
 
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  var REVISION_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
   var RULE_TYPES = ['multiplier', 'absolute', 'formula', 'exclude'];
   var SAFE_FORMULA_RE = /^[0-9A-Za-z_+\-*/%().,\s]+$/;
   var MAX_FORMULA_LEN = 240;
@@ -54,6 +55,14 @@
     return v == null || (typeof v === 'string' && DATE_RE.test(v));
   }
 
+  function isEstimate(entry) {
+    var inputs = entry.estimateInputs;
+    return (entry.estimateKind == null || ['published', 'proxy'].indexOf(entry.estimateKind) !== -1)
+      && (entry.estimateBasis == null || (typeof entry.estimateBasis === 'string' && entry.estimateBasis.length <= 160))
+      && (inputs == null || (typeof inputs === 'object' && !Array.isArray(inputs) && inputs.monthlyUsd > 0 &&
+        Object.values(inputs).every(function (value) { return Number.isFinite(value) && value > 0; })));
+  }
+
   // Same guarantees as the CI schema tests: a remote payload that fails
   // validation is treated like a failed download, never applied.
   function validatePayload(payload) {
@@ -71,12 +80,14 @@
       // asOf feeds the monotonic-version guard in state.applyRemoteSources;
       // a payload without it could silently replace newer presets.
       if (typeof p.asOf !== 'string' || !DATE_RE.test(p.asOf)) return 'bad asOf @' + p.id;
+      if (p.publishedAt != null && (typeof p.publishedAt !== 'string' || !REVISION_RE.test(p.publishedAt))) return 'bad publishedAt @' + p.id;
+      if (p.paused != null && typeof p.paused !== 'boolean') return 'bad paused @' + p.id;
       if (!isRule(p.defaultRule)) return 'bad defaultRule @' + p.id;
       if (!isOptionalRuleMap(p.rules)) return 'bad rules @' + p.id;
       if (!Array.isArray(p.nameIncludes)) return 'missing nameIncludes @' + p.id;
       for (var j = 0; j < p.nameIncludes.length; j++) {
         var e = p.nameIncludes[j];
-        if (!e || typeof e.match !== 'string' || !e.match || !isRule(e.rule)) {
+        if (!e || typeof e.match !== 'string' || !e.match || !isRule(e.rule) || !isEstimate(e)) {
           return 'bad nameIncludes @' + p.id;
         }
       }
@@ -84,7 +95,7 @@
         if (!Array.isArray(p.promos)) return 'bad promos @' + p.id;
         for (var k = 0; k < p.promos.length; k++) {
           var po = p.promos[k];
-          if (!po || typeof po.match !== 'string' || !po.match || !isRule(po.rule)) {
+          if (!po || typeof po.match !== 'string' || !po.match || !isRule(po.rule) || !isEstimate(po)) {
             return 'bad promo rule @' + p.id;
           }
           if (!isOptionalDate(po.startsAt) || !isOptionalDate(po.endsAt)) {
@@ -148,7 +159,13 @@ function tryUrls(urls, force) {
   return urls.reduce(function (chain, url) {
     return chain.catch(function () {
       var target = cacheBustFor(url, force);
-      return fetchText(target).then(function (text) { return { url: target, text: text }; });
+      return fetchText(target).then(function (text) {
+        var payload;
+        try { payload = JSON.parse(text); } catch (e) { throw new Error('invalid JSON'); }
+        var err = validatePayload(payload);
+        if (err) throw new Error('schema: ' + err);
+        return { url: url, payload: payload };
+      });
     });
   }, Promise.reject());
 }
@@ -156,7 +173,7 @@ function tryUrls(urls, force) {
   function readCache() {
     return storageApi.get([storageApi.KEYS.remoteSources]).then(function (res) {
       var c = res[storageApi.KEYS.remoteSources];
-      return c && typeof c === 'object' ? c : null;
+      return c && !validatePayload(c) ? c : null;
     });
   }
 
@@ -172,51 +189,86 @@ function tryUrls(urls, force) {
   }
 
   var lastError = null;
+  var active = 'builtin';
+  var pending = null;
+
+  function mergePresets(current, incoming) {
+    var byId = new Map(current.map(function (p) { return [p.id, p]; }));
+    incoming.forEach(function (p) {
+      if (!p || typeof p.id !== 'string') return;
+      var previous = byId.get(p.id);
+      if (!previous || (p.asOf || '') > (previous.asOf || '')
+          || (p.asOf === previous.asOf && (p.publishedAt || '') > (previous.publishedAt || ''))) {
+        byId.set(p.id, p);
+      }
+    });
+    return Array.from(byId.values());
+  }
+
+  function restoreCache() {
+    return readCache().catch(function () { return null; }).then(function (cached) {
+      if (!cached) return null;
+      return install(cached.sources).then(function (applied) {
+        if (applied) active = 'cache';
+        return { cache: cached, applied: applied };
+      });
+    });
+  }
 
   // Refreshes the remote payload if the cached copy is older than TTL.
   // Resolves with { applied, status } where status describes where the
   // preset data currently comes from; never rejects, never blocks for
   // longer than one URL timeout per candidate.
   function maybeRefresh(force) {
-    return readCache().then(function (cached) {
+    if (pending) return pending;
+    pending = restoreCache().then(function (restored) {
+      var cached = restored && restored.cache;
+      var appliedCache = !!(restored && restored.applied);
       var fresh = cached && (Date.now() - (cached.fetchedAt || 0)) < TTL_MS;
       if (fresh && !force) {
         lastError = null;
-        return { applied: false, status: status('cache', cached) };
+        return { applied: appliedCache, status: status(active, cached) };
       }
       return tryUrls(orderUrls(cached && cached.lastGoodUrl), force)
         .then(function (hit) {
-          var payload;
-          try { payload = JSON.parse(hit.text); } catch (e) { throw new Error('invalid JSON'); }
-          var err = validatePayload(payload);
-          if (err) throw new Error('schema: ' + err);
-          var next = {
-            schema: 1,
-            generatedAt: payload.generatedAt,
-            sources: payload.sources,
-            fetchedAt: Date.now(),
-            lastGoodUrl: hit.url
-          };
-          lastError = null;
-          return writeCache(next).then(function () {
-            return install(payload.sources).then(function (applied) {
-              return { applied: applied, status: status('remote', next) };
+          return readCache().catch(function () { return cached; }).then(function (latest) {
+            var next = {
+              schema: 1,
+              generatedAt: hit.payload.generatedAt,
+              sources: mergePresets((latest || cached || {}).sources || [], hit.payload.sources),
+              fetchedAt: Date.now(),
+              lastGoodUrl: hit.url
+            };
+            lastError = null;
+            return install(next.sources).then(function (applied) {
+              if (applied) active = 'remote';
+              return writeCache(next).then(function () {
+                return { applied: applied || appliedCache, status: status(active, next) };
+              });
             });
           });
         })
         .catch(function (e) {
           lastError = e && e.message ? e.message : String(e);
-          return { applied: false, status: status(cached ? 'cache' : 'builtin', cached) };
+          return { applied: appliedCache, status: status(active, cached) };
         });
+    }).catch(function (e) {
+      lastError = e && e.message ? e.message : String(e);
+      return { applied: false, status: status(active, null) };
+    }).finally(function () {
+      pending = null;
     });
+    return pending;
   }
 
   // Swaps RAA.SOURCES for the remote set and re-seeds profile state. Deep
   // clones so nothing holds references into the fetched payload.
   function install(remoteSources) {
     if (!RAA.state || typeof RAA.state.applyRemoteSources !== 'function') {
-      RAA.SOURCES = JSON.parse(JSON.stringify(remoteSources));
-      return Promise.resolve(true);
+      var current = RAA.SOURCES || [];
+      var merged = mergePresets(current, JSON.parse(JSON.stringify(remoteSources)));
+      RAA.SOURCES = merged;
+      return Promise.resolve(merged.length !== current.length || merged.some(function (p, i) { return p !== current[i]; }));
     }
     return RAA.state.applyRemoteSources(JSON.parse(JSON.stringify(remoteSources)));
   }
@@ -234,14 +286,7 @@ function tryUrls(urls, force) {
 
   function getStatus() {
     return readCache().then(function (cached) {
-      var where = cached ? 'cache' : 'builtin';
-      if (cached && RAA.SOURCES && RAA.SOURCES.length
-        && cached.sources && cached.sources.length) {
-        var bundled = JSON.stringify(RAA.SOURCES);
-        if (bundled === JSON.stringify(cached.sources)) where = 'builtin';
-        else where = 'remote';
-      }
-      return status(where, cached);
+      return status(active, cached);
     });
   }
 
@@ -250,6 +295,8 @@ function tryUrls(urls, force) {
     TTL_MS: TTL_MS,
     cacheBustFor: cacheBustFor,
     validatePayload: validatePayload,
+    mergePresets: mergePresets,
+    restoreCache: restoreCache,
     maybeRefresh: maybeRefresh,
     getStatus: getStatus,
     install: install

@@ -42,6 +42,13 @@
     return true;
   }
 
+  function allowanceLabel(model) {
+    if (!model.estimate) return '';
+    if (model.estimateKind === 'proxy') return model.estimateBasis || 'Modelled allowance';
+    if (model.estimateKind === 'published') return model.estimateBasis || 'Published allowance';
+    return 'Plan allowance';
+  }
+
   // Pattern matching is punctuation-insensitive: plan pages spell models
   // "GPT 5.6 Luna" / "MiniMax M3" while AA labels read "GPT-5.6 Luna" /
   // "MiniMax-M3" (and AA itself mixes both, e.g. "LongCat 2.0" vs
@@ -360,7 +367,7 @@
     var aaCost = Math.max(0, model.aaCost);
 
     var source = (sourceId && ctx.sourcesById[sourceId]) || null;
-    if (!source) {
+    if (!source || source.paused) {
       return identityResult(model, anomalies);
     }
 
@@ -387,6 +394,7 @@
     // pattern prices differently.
     var matched = null;
     var matchedRaw = null;
+    var matchedEntry = null;
     var modelIdKey = matchKey(model.id), modelLabelKey = matchKey(model.label);
     if (!exact && !promo && Array.isArray(source.nameIncludes)) {
       for (var i = 0; i < source.nameIncludes.length; i++) {
@@ -397,6 +405,7 @@
           ? modelIdKey.indexOf(m.slice(1))
           : modelLabelKey.indexOf(m)) !== -1;
         if (hit && ruleUntilActive(entry.rule || entry, ctx.today)) {
+          matchedEntry = entry;
           matchedRaw = entry.rule;
           matched = normalizeRule(entry.rule);
           break;
@@ -445,8 +454,9 @@
 
     // base price for the op: parent price for derived sources, aaCost otherwise
     var base = aaCost;
+    var parent = null;
     if (source.basedOn && ctx.sourcesById[source.basedOn]) {
-      var parent = resolvePrice(model, source.basedOn, ctx, depth + 1, anomalies, chain);
+      parent = resolvePrice(model, source.basedOn, ctx, depth + 1, anomalies, chain);
       if (parent.price === null) {
         return identityResult(model, anomalies);
       }
@@ -475,6 +485,8 @@
       anomalies.push('zero-cost');
     }
 
+    var quota = isSubscription && !exact ? promo || matchedEntry : null;
+    if (!quota && own.type !== 'absolute' && parent && parent.estimate) quota = parent;
     return {
       price: price,
       ruleDescription: describeRule(own) + (promo && !own.until ? ' \u00B7 promo' : ''),
@@ -482,7 +494,9 @@
       ruleValue: own.type === 'formula' ? null : own.value,
       ruleSource: ownIsDefault ? 'default' : (promo ? 'promo' : (exact ? 'override' : 'nameMatch')),
       sourceId: source.id,
-      estimate: isSubscription && !exact ? 'full-quota' : undefined,
+      estimate: quota ? 'full-quota' : undefined,
+      estimateKind: quota ? quota.estimateKind : undefined,
+      estimateBasis: quota ? quota.estimateBasis : undefined,
       promo: promo ? { reason: promo.reason || null, endsAt: promo.endsAt || null } : undefined,
       anomalies: anomalies
     };
@@ -503,16 +517,15 @@
         ruleSource: res.ruleSource,
         sourceId: res.sourceId,
         estimate: res.estimate,
+        estimateKind: res.estimateKind,
+        estimateBasis: res.estimateBasis,
         anomalies: res.anomalies
       });
     });
   }
 
   // Best-of mode: for each model, resolve across enabled sources and take the min.
-  // Candidates that leave the model at the AA list price (source does not cover
-  // it and no fallback applies) are flagged identity:true so the UI can hide
-  // them; when such a candidate wins, the price is surfaced as plain "AA list
-  // price" instead of being attributed to a source.
+  // Keep AA as the fallback when no enabled channel supplies a quote.
   function applyBest(models, enabledIds, sources) {
     var ctx = makeCtx(sources);
     var list = Array.isArray(models) ? models : [];
@@ -521,8 +534,16 @@
     });
     return list.map(function (m) {
       var candidates = [];
+      var issue = null;
       ids.forEach(function (id) {
         var res = resolvePrice(m, id, ctx);
+        var invalid = res.anomalies.some(function (tag) {
+          return tag === 'formula-error' || tag === 'invalid-price' || tag === 'chain-loop';
+        });
+        if (invalid) {
+          if (!issue) issue = identityResult(m, res.anomalies);
+          return;
+        }
         if (num(res.price)) {
           candidates.push({
             sourceId: res.sourceId,
@@ -532,32 +553,27 @@
             ruleDescription: res.ruleDescription,
             anomalies: res.anomalies,
             identity: res.sourceId === null,
-            estimate: res.estimate
+            estimate: res.estimate,
+            estimateKind: res.estimateKind,
+            estimateBasis: res.estimateBasis
           });
         }
       });
       var winner = null;
       candidates.forEach(function (c) {
-        if (!winner || c.price < winner.price - EPS) winner = c;
+        if (!c.identity && (!winner || c.price < winner.price - EPS)) winner = c;
       });
-      if (winner && winner.identity) {
-        return Object.assign({}, m, {
-          repricedCost: winner.price,
-          ruleDescription: 'AA list price',
-          winnerSourceId: null,
-          winnerSourceName: null,
-          candidates: candidates,
-          anomalies: winner.anomalies
-        });
-      }
+      var fallback = candidates[0] || issue || identityResult(m, [num(m.aaCost) ? 'no-candidate' : 'no-list-price']);
       return Object.assign({}, m, {
-        repricedCost: winner ? winner.price : null,
-        ruleDescription: winner ? winner.ruleDescription : null,
+        repricedCost: winner ? winner.price : fallback.price,
+        ruleDescription: winner ? winner.ruleDescription : fallback.ruleDescription,
         winnerSourceId: winner ? winner.sourceId : null,
         winnerSourceName: winner ? winner.sourceName : null,
         estimate: winner ? winner.estimate : undefined,
+        estimateKind: winner ? winner.estimateKind : undefined,
+        estimateBasis: winner ? winner.estimateBasis : undefined,
         candidates: candidates,
-        anomalies: winner ? winner.anomalies : ['no-candidate']
+        anomalies: winner ? winner.anomalies : fallback.anomalies
       });
     });
   }
@@ -617,6 +633,7 @@
     normalizeNameInclude: normalizeNameInclude,
     ruleUntilActive: ruleUntilActive,
     promoActive: promoActive,
+    allowanceLabel: allowanceLabel,
     resolveRule: resolveRule,
     resolvePrice: resolvePrice,
     makeCtx: makeCtx,

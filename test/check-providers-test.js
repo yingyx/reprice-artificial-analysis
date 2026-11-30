@@ -1,39 +1,85 @@
-// A new tier must be researched even when its sibling's pages are unchanged.
-const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
-const helpers = require('../scripts/check-providers.js');
-const html = '<p>Plan $10 per month; allowance $60</p>';
-const text = helpers.normalizeHtml(html);
-const tokens = helpers.extractPriceSignals(text);
-const url = 'https://example.com/plans';
-const outputs = [];
-let requests = 0;
-const fixtures = {
-  'providers.json': { providers: ['existing', 'new-tier'].map(sourceId => ({ sourceId, label: sourceId, pages: [{ url }] })) },
-  'sources.json': { sources: [{ id: 'existing' }] },
-  'page-hashes.json': { version: 2, pages: { [url]: { full: helpers.hash16(text), price: helpers.hashPriceSignals(tokens), tokens: tokens.length, drift: 0 } } }
-};
-const fakeFs = {
-  existsSync: () => true,
-  readFileSync: filename => {
-    const fixture = fixtures[path.basename(filename)];
-    assert.ok(fixture, 'unexpected file read: ' + filename);
-    return JSON.stringify(fixture);
-  }
-};
-const context = vm.createContext({
-  require: name => name === 'fs' ? fakeFs : require(name), module: { exports: {} },
-  __dirname: path.resolve(__dirname, '../scripts'),
-  process: { argv: ['node', 'check-providers.js', '--dry-run'], env: { AGENT_MODEL: 'test/test' } },
-  console: { log: line => outputs.push(line), warn: line => outputs.push(line) },
-  fetch: async () => { requests++; return { ok: true, text: async () => html }; }, AbortSignal, URL
+'use strict';
+
+const assert = require('node:assert/strict');
+const { prepare } = require('../scripts/check-providers');
+const { modelDial, monthlyCredits, googleRates } = require('../scripts/provider-evidence');
+const { estimateSource } = require('../scripts/source-estimates');
+
+const url = 'https://modeldial.com/en/subscriptions';
+const providers = ['Pro', 'Max', 'Ultra'].map((tier, i) => ({
+  sourceId: ['pro', 'max', 'new-tier'][i], group: 'claude', table: 'Claude', tier, pages: [{ url }]
+}));
+const table = (rows, attrs = '') => '<div ' + attrs + '><table>' + rows.map(
+  row => '<tr>' + row.map(cell => '<td>' + cell + '</td>').join('') + '</tr>'
+).join('') + '</table></div>';
+const quota = dollars => '≈1.0×100M tokens/mo API equiv. ≈ $' + dollars;
+const fixtures = (first = 30, second = 50) => table([
+  ['Weekly allowance', 'Pro $20 / mo', 'Max Recommended $100 / mo', 'Ultra $200 / mo'],
+  ['Model A', quota(first), quota(150), quota(300)],
+  ['Model B', quota(second), quota(250), quota(500)]
+], 'aria-label="Claude allowances, monthly"');
+
+async function test() {
+  const base = { sources: [{ id: 'pro' }, { id: 'max' }] };
+  let fetched = 0;
+  const initial = await prepare({ providers, sources: base, fetchText: async request => {
+    assert.equal(request, url);
+    fetched++;
+    return fixtures();
+  } });
+  assert.equal(fetched, 1, 'tiers sharing a page fetch it once');
+  assert.equal(modelDial(fixtures(), providers[0]).models.modela.period, 'month', 'cell unit wins over heading');
+  const older = fixtures().replace('Weekly allowance', 'Weekly usage 100M tokens · USD').replace(quota(30), '≈ 1.46 Per $1 ≈ 32M tokens');
+  assert.equal(modelDial(older, providers[0]).models.modela.millionTokens, 146);
+  const checkpoints = Object.fromEntries(initial.records.map(record => [record.id, record]));
+  const next = await prepare({ providers, sources: base, checkpoints, fetchText: async () => fixtures(50, 30) });
+  assert.deepEqual(next.records.filter(record => record.needsAgent).map(record => record.id), ['pro', 'new-tier']);
+
+  const openCode = table([
+    ['Model', 'Input', 'Monthly limit'],
+    ['Example (≤ 100K tokens)', '$1', '$60'],
+    ['Example (> 100K tokens)', '$2', '$60']
+  ], 'data-plan-panel="go"');
+  assert.equal(Object.keys(monthlyCredits(openCode, { group: 'opencode', tier: 'go' }).models).length, 2);
+
+  const rates = googleRates(table([
+    ['Model', 'Type', 'Region', 'Price', 'Cache read'],
+    ['Gemini 4 Hydrogen', 'Input', 'Global', '$1.50', '$0.075'],
+    ['Gemini 4 Carbon * through November 30, 2026', 'Input', 'Global', '$2', '$0.10'],
+    ['Gemini 4 Carbon (Starting December 1, 2026), Gemini 4 Carbon Cyber Permissive', 'Input', 'Global', '$4', '$0.20']
+  ]));
+  assert.deepEqual(rates.gemini4carbon, [
+    { usd: 0.10, endsAt: '2026-11-30' }, { usd: 0.20, startsAt: '2026-12-01' }
+  ]);
+  const codex = { id: 'codex-plus', monthlyFee: 20, nameIncludes: [] };
+  const proxy = estimateSource(codex, {
+    fee: 20, models: { gpt61sol: { period: 'month', usd: 202.8 } }
+  }, {
+    anchorMessages: [15, 160], targetMessages: [350, 3000],
+    anchorRates: [2, 0.1, 10], targetRates: [0.1, 0.01, 0.5]
+  }).profile.nameIncludes[0];
+  assert.equal(proxy.estimateKind, 'proxy');
+  assert.equal(proxy.estimateInputs.capacityRatio, 18.75);
+  assert.equal(proxy.rule.value, 0.105194);
+  const direct = estimateSource(codex, {
+    fee: 20, models: { gpt6luna: { period: 'month', usd: 40 } }
+  }, null).profile.nameIncludes.find(entry => entry.match === 'gpt-6 luna');
+  assert.equal(direct.rule.value, 0.5);
+  assert.equal(direct.estimateKind, 'published');
+  const google = { id: 'google-ai-pro', monthlyFee: 19.99, nameIncludes: [] };
+  const googleEstimate = estimateSource(google, { fee: 19.99, models: {
+    gemini4hydrogen: { period: 'month', millionTokens: 1668 },
+    gemini4carbon: { period: 'month', availability: 'No sample' }
+  } }, {
+    coverage: { gemini4hydrogen: { pro: true }, gemini4carbon: { pro: true } }, rates
+  });
+  assert.equal(googleEstimate.complete, false);
+  assert.equal(googleEstimate.profile.nameIncludes[0].rule.value, 0.159792);
+  assert.equal(googleEstimate.profile.nameIncludes.length, 1);
+  console.log('provider evidence tests passed');
+}
+
+test().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
 });
-vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../scripts/check-providers.js'), 'utf8') + '\nmain()', context)
-  .then(() => {
-    assert.ok(outputs.includes('changed: new-tier'), outputs.join('\n'));
-    assert.ok(outputs.some(line => line.includes('new-source:new-tier')));
-    assert.strictEqual(requests, 1, 'shared tier evidence is fetched once per run');
-    console.log('provider bootstrap test passed: unchanged shared pages still trigger missing tier');
-  }).catch(error => { console.error(error); process.exitCode = 1; });

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { nativeGeometry, matchesPoint } = require('../scripts/check-aa-ui-repair');
+const { nativeGeometry, matchesPoint, chartRoute } = require('../scripts/check-aa-ui-repair');
 
 const root = path.resolve(process.env.AA_UI_EXTENSION_DIR || path.join(__dirname, '..'));
 const output = path.resolve(process.env.AA_UI_ARTIFACTS || '.opencode/aa-ui');
@@ -23,6 +23,26 @@ const nativePoints = '.recharts-scatter [data-chart-item-id], .recharts-scatter 
 const nativeContainer = 'xpath=ancestor::*[.//*[contains(concat(" ", normalize-space(@class), " "), " recharts-responsive-container ")]][1]';
 const evaluationPath = /^\/evaluations\/[a-z0-9-]+\/?$/;
 const selectedCharts = new Set();
+
+async function scanScope() {
+  if (process.env.AA_UI_TARGET_FILE) {
+    const target = JSON.parse(await fs.readFile(process.env.AA_UI_TARGET_FILE, 'utf8'));
+    for (const chart of target.evidence) selectedCharts.add(chart.chart);
+    if (!selectedCharts.size) throw new Error('Repair target contains no charts');
+    return process.env.AA_UI_FULL_SCAN === 'true' ? null :
+      new Map([...selectedCharts].map(chart => [chartRoute(chart), null]));
+  }
+  if (!process.env.AA_UI_RETRY_FILE) return null;
+  const report = JSON.parse(await fs.readFile(process.env.AA_UI_RETRY_FILE, 'utf8'));
+  const routes = new Map(report.pages.filter(page => page.issues.length).map(page => [page.route, null]));
+  for (const { chart, status } of report.charts) {
+    if (!['regression', 'site-unavailable'].includes(status)) continue;
+    const route = chartRoute(chart);
+    if (!routes.has(route)) routes.set(route, new Set());
+    routes.get(route)?.add(chart);
+  }
+  return routes;
+}
 
 function extensionWorld(cdp) {
   const worlds = new Map();
@@ -192,7 +212,7 @@ async function evaluationLinks(page) {
   }), { origin, pattern: evaluationPath.source });
 }
 
-async function checkView(page, evaluate, scope, result, seen) {
+async function checkView(page, evaluate, scope, result, seen, chartFilter) {
   const headings = scope.getByRole('heading', { name: costScatter });
   for (const heading of await headings.all()) {
     const { title, view, group } = await heading.evaluate(el => {
@@ -206,16 +226,18 @@ async function checkView(page, evaluate, scope, result, seen) {
     const key = [result.route, group ? `${view} #${group}` : view, title].filter(Boolean).join(' | ');
     const occurrence = (seen.get(key) || 0) + 1;
     seen.set(key, occurrence);
+    const id = `${key} | ${occurrence}`;
+    if (chartFilter && !chartFilter.has(id)) continue;
     const kind = /\bby Model Release\b/i.test(title) ? 'release' :
       /^Intelligence Index\s+(?:vs\.?|versus)\s/i.test(title) ? 'main' : 'benchmark';
     const evidence = `${result.evidence}/chart-${result.charts.length + 1}`;
-    const chart = { chart: `${key} | ${occurrence}`, title, view, kind, evidence, status: 'site-unavailable', stage: 'native-chart' };
+    const chart = { chart: id, title, view, kind, evidence, status: 'site-unavailable', stage: 'native-chart' };
     result.charts.push(chart);
     await checkChart(page, evaluate, heading, chart, path.join(output, evidence));
   }
 }
 
-async function checkPage({ page, evaluate }, route, enqueue) {
+async function checkPage({ page, evaluate }, route, enqueue, chartFilter) {
   const evidence = route.slice(1).replaceAll('/', '--') || 'home';
   const result = { route, evidence, charts: [], issues: [], related: [], console: [], requests: [], publicData: [] };
   const append = (entries, value) => { if (entries.length < 30) entries.push(value.slice(0, 500)); };
@@ -250,7 +272,7 @@ async function checkPage({ page, evaluate }, route, enqueue) {
     }
 
     const seen = new Map();
-    await checkView(page, evaluate, page, result, seen);
+    await checkView(page, evaluate, page, result, seen, chartFilter);
     const alternatives = [];
     for (const tab of await tabs.all()) {
       if (await tab.getAttribute('aria-selected') === 'false') alternatives.push(tab);
@@ -263,14 +285,19 @@ async function checkPage({ page, evaluate }, route, enqueue) {
         const panel = panelId ? page.locator(`[id=${JSON.stringify(panelId)}]`) : page.getByRole('tabpanel', { name: label, exact: true });
         await panel.waitFor({ state: 'visible', timeout: 10000 });
         if (costScatter.test(label)) await panel.getByRole('heading', { name: costScatter }).first().waitFor({ timeout: 10000 });
-        await checkView(page, evaluate, panel, result, seen);
+        await checkView(page, evaluate, panel, result, seen, chartFilter);
       } catch (err) {
         result.issues.push(`Could not inspect tab ${label}: ${err.message}`);
       }
     }
 
-    for (const kind of core.get(route) || []) {
-      if (!result.charts.some(chart => chart.kind === kind)) result.issues.push(`Expected ${kind} cost scatter was not found`);
+    if (chartFilter) {
+      const found = new Set(result.charts.map(chart => chart.chart));
+      for (const id of chartFilter) if (!found.has(id)) result.issues.push('Expected chart was not found: ' + id);
+    } else {
+      for (const kind of core.get(route) || []) {
+        if (!result.charts.some(chart => chart.kind === kind)) result.issues.push(`Expected ${kind} cost scatter was not found`);
+      }
     }
     if (result.charts.some(chart => chart.status === 'regression')) {
       try {
@@ -299,12 +326,16 @@ async function main() {
   const report = { url: origin, status: 'error', charts: [], pages: [], discovery: {} };
   const contexts = [];
   try {
-    if (process.env.AA_UI_TARGET_FILE) {
-      const target = JSON.parse(await fs.readFile(process.env.AA_UI_TARGET_FILE, 'utf8'));
-      for (const chart of target.evidence) selectedCharts.add(chart.chart);
+    const scope = await scanScope();
+    if (scope) {
+      report.scope = [...scope.keys()];
+      if (!scope.size) {
+        report.status = 'pass';
+        return report;
+      }
     }
     // Use independent profiles because the active price source is shared within a profile.
-    const workers = await Promise.allSettled(Array.from({ length: 4 }, async () => {
+    const workers = await Promise.allSettled(Array.from({ length: scope ? Math.min(4, scope.size) : 4 }, async () => {
       const context = await chromium.launchPersistentContext('', {
         channel: 'chromium', viewport: { width: 1440, height: 1000 },
         args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`]
@@ -320,21 +351,23 @@ async function main() {
     if (failedWorker) throw failedWorker.reason;
     const browsers = workers.map(worker => worker.value);
 
-    const catalogue = '/evaluations';
-    try {
-      await openPage(browsers[0].page, catalogue);
-      report.discovery.catalogue = [...new Set(await evaluationLinks(browsers[0].page))];
-      if (!report.discovery.catalogue.length) throw new Error('No benchmark links in the AA evaluation catalogue');
-    } catch (err) { report.discovery.error = err.message; }
+    if (!scope) {
+      try {
+        await openPage(browsers[0].page, '/evaluations');
+        report.discovery.catalogue = [...new Set(await evaluationLinks(browsers[0].page))];
+        if (!report.discovery.catalogue.length) throw new Error('No benchmark links in the AA evaluation catalogue');
+      } catch (err) { report.discovery.error = err.message; }
+    }
 
-    const routes = [...new Set([...core.keys(), ...(report.discovery.catalogue || [])])];
-    const enqueue = route => { if (!routes.includes(route)) routes.push(route); };
+    const routes = scope ? [...scope.keys()] : [...new Set([...core.keys(), ...(report.discovery.catalogue || [])])];
+    const enqueue = route => { if (!scope && !routes.includes(route)) routes.push(route); };
     const pages = [];
     let next = 0;
     const completed = await Promise.allSettled(browsers.map(async worker => {
       while (next < routes.length) {
         const index = next++;
-        const page = await checkPage(worker, routes[index], enqueue);
+        const route = routes[index];
+        const page = await checkPage(worker, route, enqueue, scope?.get(route));
         pages[index] = page;
         const passed = page.charts.filter(chart => chart.status === 'pass').length;
         console.log(`${page.route}: ${passed}/${page.charts.length} charts passed${page.issues.length ? ' (page inspection incomplete)' : ''}`);

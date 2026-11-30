@@ -1,0 +1,16 @@
+{
+  "codex": {
+    "usage": "https://chatgpt.com/codex/pricing/",
+    "usageGuide": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex",
+    "anchorApi": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+    "targetApi": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "anchor": "GPT-6.1 Sol",
+    "target": "GPT-6 Luna",
+    "sourceIds": ["codex-plus", "codex-pro-5x", "codex-pro-20x", "codex-pro-500"]
+  },
+  "google": {
+    "models": "https://antigravity.google/docs/models",
+    "api": "https://cloud.google.com/model-garden/pricing?hl=en_GB",
+    "sourceIds": ["google-ai-pro", "google-ai-ultra-5x", "google-ai-ultra-20x"]
+  }
+}

@@ -253,7 +253,7 @@
       } else {
         tip += '\nRule (' + profile.name + '): ' + p.m.ruleDescription;
       }
-      if (p.m.estimate) tip += '\n\u2248 assumes full plan quota used';
+      if (p.m.estimate) tip += '\n' + pricing.allowanceLabel(p.m) + '\n\u2248 assumes full plan quota used';
       var anom = anomalySummary(p.m.anomalies);
       if (anom) tip += '\n\u26A0 ' + anom;
       tip += (sav === null ? '' : '\nvs AA: ' + (sav >= 0 ? '-' : '+') + Math.abs(Math.round(sav * 100)) + '%');
@@ -273,7 +273,7 @@
     var pricingLine = m.winnerSourceName
       ? '<span class="kv">Won by <span>' + esc(m.winnerSourceName) + '</span></span>' +
         '<span class="kv">Rule <span>' + esc(m.ruleDescription || '') + '</span></span>'
-      : '<span class="kv">Pricing <span>' + esc(profile.name) + '</span></span>' +
+      : '<span class="kv">Pricing <span>' + esc(stateApi.getSourceMode() === 'best' ? 'Artificial Analysis' : profile.name) + '</span></span>' +
         '<span class="kv">Rule <span>' + esc(m.ruleDescription) + '</span></span>';
     var candHtml = '';
     var shownCandidates = (Array.isArray(m.candidates) ? m.candidates : [])
@@ -293,7 +293,8 @@
       '<span class="kv">AA Cost / Task <span>' + fmtMoney(m.aaCost) + '</span></span>' +
       '<span class="kv">Repriced Cost <span>' + fmtMoney(m.repricedCost) + '</span></span><br>' +
       pricingLine +
-      (m.estimate ? '<span class="kv">Estimate <span>assumes full plan quota used</span></span>' : '') +
+      (m.estimate ? '<span class="kv">Allowance basis <span>' + esc(pricing.allowanceLabel(m)) +
+        '</span></span><span class="kv">Estimate <span>assumes full plan quota used</span></span>' : '') +
       (sav === null ? '' :
         '<span class="save-pct">' + (sav >= 0 ? '\u2212' : '+') + Math.abs(Math.round(sav * 100)) + '% vs AA</span>') +
       (anom ? '<br><span style="color:#b45309">\u26A0 ' + esc(anom) + '</span>' : '') +
@@ -310,7 +311,7 @@
     var inPageControl = state.integratedBars > 0;
     var sourceControl;
     if (mode === 'best') {
-      var boxes = stateApi.cache.profiles.filter(function (p) { return !p.locked; });
+      var boxes = stateApi.availableProfiles().filter(function (p) { return !p.locked; });
       var enabled = {};
       stateApi.getEnabledSourceIds().forEach(function (id) { enabled[id] = true; });
       var boxHtml = boxes.map(function (p) {
@@ -327,7 +328,7 @@
     } else {
       var opts = ['<option value="__aa__"' + (mode === 'aa' ? ' selected' : '') + '>Artificial Analysis</option>'];
       opts.push('<option disabled>\u2500\u2500\u2500</option>');
-      stateApi.cache.profiles.forEach(function (p) {
+      stateApi.availableProfiles().forEach(function (p) {
         opts.push('<option value="' + esc(p.id) + '"' + (stateApi.getSourceId() === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>');
       });
       sourceControl = '<select id="raa-profile">' + opts.join('') + '</select>';
@@ -387,8 +388,9 @@
       bits.push('fallback: ' + (fb ? fb.name : 'AA'));
     }
     if (Array.isArray(p.promos) && p.promos.length) {
+      var today = pricing.todayStr();
       var active = p.promos.filter(function (pr) {
-        return pr && pr.rule && (!pr.endsAt || String(new Date().toISOString().slice(0, 10)) <= pr.endsAt);
+        return pr && pr.rule && pricing.promoActive(pr, today);
       });
       if (active.length) {
         bits.push(active.length + ' promo' + (active.length > 1 ? 's' : '')
@@ -413,7 +415,7 @@
       '</div>';
     html += '<div style="font-size:11px;color:#6b7280;margin:2px 0 8px">Tick a source to include it in <b>Best</b> (auto-cheapest). Built-in sources cannot be modified.</div>';
     html += '<div class="srclist">';
-    stateApi.cache.profiles.forEach(function (p) {
+    stateApi.availableProfiles().forEach(function (p) {
       var locked = !!p.builtin;
       html += '<div class="srcrow' + (locked ? ' dim' : '') + '">' +
         '<input type="checkbox" class="raa-best-src" data-sid="' + esc(p.id) + '"' + (enabled[p.id] ? ' checked' : '') + '>' +
@@ -610,7 +612,7 @@
     }
     if (d.basedOn === '__pick__') {
       var parentOpts = ['<option value="">\u2014 pick parent \u2014</option>'];
-      stateApi.cache.profiles.forEach(function (p) {
+      stateApi.availableProfiles().forEach(function (p) {
         if (p.id !== d.id && !p.locked) {
           parentOpts.push('<option value="' + esc(p.id) + '"' + (d.basedOnPick === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>');
         }
@@ -628,8 +630,9 @@
     if (d.kind === 'subscription' || d.basedOn) {
       var fbOpts = ['<option value=""' + (!d.fallbackTo ? ' selected' : '') + '>None (AA list price)</option>'];
       stateApi.cache.profiles.forEach(function (p) {
-        if (p.id !== d.id && !p.locked) {
-          fbOpts.push('<option value="' + esc(p.id) + '"' + (d.fallbackTo === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>');
+        if (p.id !== d.id && !p.locked && (!p.paused || d.fallbackTo === p.id)) {
+          fbOpts.push('<option value="' + esc(p.id) + '"' + (d.fallbackTo === p.id ? ' selected' : '') + '>' +
+            esc(p.name + (p.paused ? ' (paused)' : '')) + '</option>');
         }
       });
       html += '<div class="row"><span class="mname">' +
@@ -1024,7 +1027,7 @@
     if (modeBest) {
       modeBest.addEventListener('click', function () {
         if (stateApi.getEnabledSourceIds().length === 0) {
-          var all = stateApi.cache.profiles.filter(function (p) { return !p.locked; })
+          var all = stateApi.availableProfiles().filter(function (p) { return !p.locked; })
             .map(function (p) { return p.id; });
           stateApi.setBestSources(all);
         }

@@ -11,8 +11,6 @@
     'transition:border-color .15s ease}',
     '.raa-srcselect:hover{border-color:#8c8c8c}',
     '.raa-srcselect:focus-visible{border-color:#171717}',
-    '.raa-prov{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#5b21b6;background:#f5f2fc;',
-    'border:1px solid #e7defa;border-radius:999px;padding:3px 9px;line-height:1.4}',
     '.raa-integrated{position:relative !important}',
     '.raa-chartwrap{position:absolute;z-index:40;background:#ffffff;border-radius:8px;overflow:hidden}',
     '.raa-chartwrap.static{position:relative;left:auto !important;top:auto !important;width:100% !important;height:420px !important;margin-top:6px}',
@@ -338,7 +336,7 @@
     var desired = RAA.state.getSourceId();
     var opts = ['<option value="__aa__">Artificial Analysis</option>'];
     opts.push('<option value="__best__">\u2605 Auto-best (cheapest)</option>');
-    RAA.state.cache.profiles.forEach(function (p) {
+    RAA.state.availableProfiles().forEach(function (p) {
       opts.push('<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>');
     });
     opts.push('<option value="__customize__">\u2026 Custom</option>');
@@ -595,6 +593,7 @@
         rows += row('Rule', '<span class="rule">' + esc(m.ruleDescription) + '</span>');
       }
       if (m.estimate) {
+        rows += row('Allowance basis', esc(RAA.pricing.allowanceLabel(m)));
         rows += row('Estimate', 'assumes full plan quota used');
       }
       var shownCands = (Array.isArray(m.candidates) ? m.candidates : [])
@@ -1083,7 +1082,6 @@
         if (body) body.setAttribute('fill', (m.nativeColor || RAA.colors.colorFor(m.label, m.id, m.provider)));
       }
       g.setAttribute('opacity', dim ? '0.15' : '1');
-      if (body) body.setAttribute('r', '6');
     });
     Object.keys(ctx.nodes).forEach(function (id) {
       if (!seen[id]) {
@@ -1346,6 +1344,10 @@
   }
 
   RAA.state.load().then(function () {
+    if (!root.__RAA_DISABLE_REMOTE__ && RAA.remotesources) {
+      return RAA.remotesources.restoreCache().catch(function () { });
+    }
+  }).then(function () {
     return RAA.registry.load();
   }).then(function () {
     start();

@@ -12,6 +12,7 @@ const path = require('path');
 
 const SOURCES_PATH = path.join('data', 'sources.json');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const REVISION_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const RULE_TYPES = ['multiplier', 'absolute', 'formula', 'exclude'];
 const SAFE_FORMULA_RE = /^[0-9A-Za-z_+\-*/%().,\s]+$/;
 const MAX_FORMULA_LEN = 240;
@@ -35,27 +36,38 @@ function isDate(v) {
   return v == null || DATE_RE.test(v);
 }
 
+function isEstimate(entry) {
+  return (entry.estimateKind == null || ['published', 'proxy'].includes(entry.estimateKind))
+    && (entry.estimateBasis == null || (typeof entry.estimateBasis === 'string' && entry.estimateBasis.length <= 160))
+    && (entry.estimateInputs == null || (typeof entry.estimateInputs === 'object' && !Array.isArray(entry.estimateInputs)
+      && entry.estimateInputs.monthlyUsd > 0
+      && Object.values(entry.estimateInputs).every(value => Number.isFinite(value) && value > 0)));
+}
+
 // First match wins, so a later pattern that is matched by everything an
 // earlier broader pattern already catches can never apply. The concrete
 // failure mode is "mimo-v2.5-pro" placed after "mimo": the specific entry
 // becomes dead code and its value never reaches the runtime. Comparison is
 // punctuation-insensitive (matchKey), consistent with the runtime matcher,
 // so "gpt-5.6 luna" and "gpt 5.6 luna" count as duplicates too.
-function checkShadowing(entries, where) {
+function checkShadowing(entries, where, dated = false) {
   const key = m => String(m).toLowerCase().replace(/[\s\-_.]+/g, '');
   const seen = [];
   for (const entry of entries) {
     const m = key(entry.match);
-    if (seen.some(s => s.raw === m)) {
+    const start = entry.startsAt || '';
+    const end = entry.endsAt || '9999-12-31';
+    const active = dated ? seen.filter(s => s.start <= start && s.end >= end) : seen;
+    if (active.some(s => s.raw === m)) {
       throw new Error(where + ': duplicate match pattern: "' + entry.match + '"');
     }
-    for (const prev of seen) {
+    for (const prev of active) {
       if (m.indexOf(prev.raw) !== -1) {
         throw new Error(where + ': pattern "' + entry.match + '" is shadowed by the earlier, broader pattern "'
           + prev.display + '" - order entries most-specific first');
       }
     }
-    seen.push({ raw: m, display: String(entry.match) });
+    seen.push({ raw: m, display: String(entry.match), start, end });
   }
 }
 
@@ -68,26 +80,31 @@ function validateProfile(profile, where) {
   if (typeof profile.asOf !== 'string' || !DATE_RE.test(profile.asOf)) {
     throw new Error(where + ': missing/invalid asOf (monotonic preset guard)');
   }
+  if (profile.publishedAt != null && (typeof profile.publishedAt !== 'string' || !REVISION_RE.test(profile.publishedAt))) {
+    throw new Error(where + ': invalid publishedAt');
+  }
+  if (profile.paused != null && typeof profile.paused !== 'boolean') throw new Error(where + ': invalid paused');
   if (!isRule(profile.defaultRule)) throw new Error(where + ': invalid defaultRule');
-  if (profile.rules && (typeof profile.rules !== 'object'
+  if (profile.rules && (typeof profile.rules !== 'object' || Array.isArray(profile.rules)
     || Object.values(profile.rules).some(r => !isRule(r)))) {
     throw new Error(where + ': invalid rules entry');
   }
-  if (profile.nameIncludes && (!Array.isArray(profile.nameIncludes)
-    || profile.nameIncludes.some(e => typeof e.match !== 'string' || !isRule(e.rule)))) {
+  if (!Array.isArray(profile.nameIncludes) ||
+    profile.nameIncludes.some(e => !e || typeof e.match !== 'string' || !e.match || !isRule(e.rule) || !isEstimate(e))) {
     throw new Error(where + ': invalid nameIncludes entry');
   }
   if (Array.isArray(profile.nameIncludes)) {
     checkShadowing(profile.nameIncludes, where + ' nameIncludes');
   }
   if (profile.promos && (!Array.isArray(profile.promos)
-    || profile.promos.some(p => !p || typeof p.match !== 'string' || !isRule(p.rule)
+    || profile.promos.some(p => !p || typeof p.match !== 'string' || !p.match || !isRule(p.rule) || !isEstimate(p)
       || !isDate(p.startsAt) || !isDate(p.endsAt)
+      || (p.startsAt && p.endsAt && p.startsAt > p.endsAt)
       || (p.reason != null && typeof p.reason !== 'string')))) {
     throw new Error(where + ': invalid promos entry');
   }
   if (Array.isArray(profile.promos)) {
-    checkShadowing(profile.promos, where + ' promos');
+    checkShadowing(profile.promos, where + ' promos', true);
   }
 }
 

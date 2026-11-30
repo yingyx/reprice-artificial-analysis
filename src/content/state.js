@@ -4,7 +4,7 @@
   var RAA = root.RepriceAA;
   var storageApi = RAA.storage;
 
-  // Built-in presets live in data/sources/*.json, compiled into RAA.SOURCES
+  // Built-in presets live in data/sources.json, compiled into RAA.SOURCES
   // by scripts/build-sources.js (see src/data/sources.js). Deep-cloned so
   // editor mutations never leak back into the shared preset definitions.
   // 'aa-default' (AA Cost) was removed: the built-in '__aa__' identity
@@ -67,7 +67,7 @@
         .filter(function (p) { return p.id !== 'aa-default'; });
       var aid = res[storageApi.KEYS.activeProfileId];
       var ok = false;
-      cache.profiles.forEach(function (p) { if (p.id === aid) ok = true; });
+      cache.profiles.forEach(function (p) { if (p.id === aid && !p.paused) ok = true; });
       cache.activeProfileId = ok ? aid : null;
       var prefs = res[storageApi.KEYS.prefs] || {};
       if (prefs.mode === 'aa' || prefs.mode === 'repriced' || prefs.mode === 'best') state.sourceMode = prefs.mode;
@@ -77,7 +77,7 @@
         // First run (preference never written): Auto-best starts from every
         // built-in source so the mode works out of the box. An explicitly
         // stored list - even empty - is always respected as-is.
-        cache.enabledSourceIds = (RAA.SOURCES || [])
+        cache.enabledSourceIds = (RAA.SOURCES || []).filter(function (s) { return s && !s.paused; })
           .map(function (s) { return s && s.id; })
           .filter(function (id) { return id && goneIds.indexOf(id) === -1; });
       }
@@ -141,7 +141,7 @@
   function setSource(sourceId) {
     if (sourceId === '__best__') {
       state.sourceMode = 'best';
-    } else if (sourceId === '__aa__' || sourceId == null) {
+    } else if (sourceId === '__aa__' || sourceId == null || getProfileById(sourceId)?.paused) {
       state.sourceMode = 'aa';
     } else {
       state.sourceMode = 'repriced';
@@ -153,7 +153,7 @@
 
   function setBestSources(ids) {
     var known = {};
-    cache.profiles.forEach(function (p) { known[p.id] = true; });
+    availableProfiles().forEach(function (p) { known[p.id] = true; });
     cache.enabledSourceIds = (Array.isArray(ids) ? ids : []).filter(function (id) { return known[id]; });
     if (state.sourceMode === 'best' && cache.enabledSourceIds.length === 0) {
       state.sourceMode = 'aa';
@@ -164,8 +164,12 @@
 
   function getEnabledSourceIds() {
     var known = {};
-    cache.profiles.forEach(function (p) { known[p.id] = true; });
+    availableProfiles().forEach(function (p) { known[p.id] = true; });
     return cache.enabledSourceIds.filter(function (id) { return known[id]; });
+  }
+
+  function availableProfiles() {
+    return cache.profiles.filter(function (p) { return !p.paused; });
   }
 
   function sourceTemplates() {
@@ -241,32 +245,13 @@
   // preset definitions for a validated remote payload and re-seed state so
   // ratio/promo/model-list changes reach users without a release.
   //
-  // Monotonic guard: mirrors (jsDelivr) and the stored cache can serve
-  // payloads that predate the bundled snapshot (or the payload last
-  // applied). Each source carries `asOf`; a remote entry older than the
-  // one currently active must never replace it, and sources the stale
-  // payload does not know about stay in place. Real updates always bump
-  // `asOf` (agent contract), so this only ever rejects stale copies.
   function applyRemoteSources(remoteSources) {
     if (!Array.isArray(remoteSources) || !remoteSources.length) return Promise.resolve(false);
-    var current = {};
-    (RAA.SOURCES || []).forEach(function (s) { if (s && typeof s.id === 'string') current[s.id] = s; });
-    var merged = [];
-    var seen = {};
-    remoteSources.forEach(function (s) {
-      if (!s || typeof s.id !== 'string') return;
-      var cur = current[s.id];
-      // ties (same asOf) resolve to the current copy: a stale mirror that
-      // replays an already-shipped payload must not displace it. A payload
-      // with no asOf at all is treated as stale too - remote validation
-      // requires the field, so this only guards non-validated callers.
-      var stale = cur && cur.asOf && (!s.asOf || String(s.asOf) <= String(cur.asOf));
-      merged.push(stale ? cur : s);
-      seen[s.id] = true;
-    });
-    Object.keys(current).forEach(function (id) {
-      if (!seen[id]) merged.push(current[id]);
-    });
+    var current = RAA.SOURCES || [];
+    var merged = RAA.remotesources.mergePresets(current, remoteSources);
+    if (merged.length === current.length && merged.every(function (p, i) { return p === current[i]; })) {
+      return Promise.resolve(false);
+    }
     RAA.SOURCES = merged;
     return load().then(function () {
       notify('source');
@@ -290,6 +275,7 @@
     setSource: setSource,
     setBestSources: setBestSources,
     getEnabledSourceIds: getEnabledSourceIds,
+    availableProfiles: availableProfiles,
     sourceTemplates: sourceTemplates,
     setLogScale: setLogScale,
     setPanelOpen: setPanelOpen,

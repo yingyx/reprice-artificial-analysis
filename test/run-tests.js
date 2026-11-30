@@ -447,10 +447,21 @@ test('applyBest ignores disabled/unknown source ids', () => {
   assert.ok(Math.abs(out[0].repricedCost - 2.11) < 1e-9);
 });
 
-test('applyBest with no valid sources yields null price', () => {
-  const out = pricing.applyBest([mkModel('a', 'A', 50, 2)], [], SOURCES);
-  assert.strictEqual(out[0].repricedCost, null);
-  assert.ok(out[0].anomalies.indexOf('no-candidate') !== -1);
+test('applyBest uses AA only when no enabled source supplies a quote', () => {
+  const models = [mkModel('a', 'A', 50, 2)];
+  const options = [
+    { id: 'uncovered', kind: 'subscription' },
+    { id: 'broken', defaultRule: { type: 'formula', expr: 'aaCost / 0' } },
+    { id: 'quoted', defaultRule: { type: 'multiplier', value: 1.5 } }
+  ];
+  const [quoted] = pricing.applyBest(models, ['uncovered', 'broken', 'quoted'], options);
+  assert.strictEqual(quoted.repricedCost, 3);
+  assert.strictEqual(quoted.winnerSourceId, 'quoted');
+  for (const ids of [[], ['uncovered'], ['broken']]) {
+    const [fallback] = pricing.applyBest(models, ids, options);
+    assert.strictEqual(fallback.repricedCost, 2);
+    assert.strictEqual(fallback.winnerSourceId, null);
+  }
 });
 
 test('subscription: pattern rule value is the per-model price (beats amortized ratio)', () => {
@@ -735,12 +746,13 @@ function loadStateModule(SOURCES, seed) {
       getItem: (k) => (k in store ? store[k] : null),
       setItem: (k, v) => { store[k] = String(v); }
     },
+    fetch: () => Promise.reject(new Error('offline')),
     setTimeout, clearTimeout
   };
   ctx.window = ctx;
   ctx.RepriceAA = { SOURCES: JSON.parse(JSON.stringify(SOURCES)) };
   vm.createContext(ctx);
-  for (const f of ['storage.js', '../content/state.js']) {
+  for (const f of ['storage.js', 'remotesources.js', '../content/state.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', f), 'utf8'), ctx);
   }
   return ctx.RepriceAA;
@@ -769,6 +781,20 @@ test('remotesources: equal asOf resolves to the current bundled copy', async () 
   const R = loadStateModule([SRC('go', '2026-09-18')]);
   await R.state.applyRemoteSources([SRC('go', '2026-09-18', 'Stale Mirror Name')]);
   assert.strictEqual(R.SOURCES[0].name, 'go', 'tie kept the current preset');
+});
+
+test('remotesources: expired cache survives offline startup and same-day mirrors cannot roll it back', async () => {
+  const asOf = '2026-09-18';
+  const cached = { ...SRC('go', asOf, 'Cached update'), publishedAt: asOf + 'T12:00:00.000Z' };
+  const R = loadStateModule([SRC('go', asOf)], {
+    'repriceaa.remoteSources': JSON.stringify({ schema: 1, fetchedAt: 0, sources: [cached] })
+  });
+  await R.remotesources.restoreCache();
+  assert.strictEqual(R.SOURCES[0].name, 'Cached update');
+  await R.remotesources.maybeRefresh(false);
+  await R.state.applyRemoteSources([{ ...cached, name: 'Stale mirror', publishedAt: asOf + 'T10:00:00.000Z' }]);
+  assert.strictEqual(R.SOURCES[0].name, 'Cached update');
+  assert.strictEqual((await R.remotesources.getStatus()).where, 'cache');
 });
 
 test('remotesources: undated payload cannot replace a dated current copy', async () => {
@@ -957,48 +983,6 @@ test('remotesources: payload rules must match runtime semantics', () => {
   assert.ok(check({ asOf: '2026/09/20' }), 'malformed asOf rejected');
   assert.strictEqual(check({ defaultRule: { type: 'formula', expr: 'aaCost * 0.5 + base' } }), null, 'valid formula accepted');
   assert.strictEqual(check({ nameIncludes: [{ match: 'x', rule: { type: 'exclude' } }] }), null, 'exclude accepted');
-});
-
-// ---- provider page change detection (scripts/check-providers.js) ----
-
-const checkProviders = require('../scripts/check-providers.js');
-
-test('check-providers: price signals exclude noise (timestamps, counters)', () => {
-  const noisy = 'Last updated: Sep 16, 2026 349 releases shipped 104k developers '
-    + 'Join 100K+ developers v1.54.0 © 2026 PR #101864';
-  assert.deepStrictEqual(checkProviders.extractPriceSignals(noisy), []);
-});
-
-test('check-providers: price signals capture currency, percent, multipliers, free', () => {
-  const toks = checkProviders.extractPriceSignals(
-    '$0.15 $70 50% 20%/5h 4x \u00d7 7\u00d7 multiplier Free ~$100 eff.');
-  assert.ok(toks.indexOf('$0.15') !== -1);
-  assert.ok(toks.indexOf('$70') !== -1);
-  assert.ok(toks.indexOf('50%') !== -1);
-  assert.ok(toks.indexOf('20%') !== -1);
-  assert.ok(toks.indexOf('4x') !== -1);
-  assert.ok(toks.indexOf('free') !== -1);
-  assert.ok(toks.indexOf('7\u00d7') !== -1);
-});
-
-test('check-providers: signal hash is order-insensitive, empty yields null', () => {
-  assert.strictEqual(
-    checkProviders.hashPriceSignals(['$1', '$2', 'free']),
-    checkProviders.hashPriceSignals(['free', '$2', '$1']));
-  assert.strictEqual(checkProviders.hashPriceSignals([]), null);
-});
-
-test('check-providers: v1 flat-hash state migrates to v2 without price knowledge', () => {
-  const pages = checkProviders.loadPages({ 'https://x.example': 'abcdef1234567890' });
-  assert.deepStrictEqual(pages, {
-    'https://x.example': { full: 'abcdef1234567890', price: null, tokens: 0, drift: 0 }
-  });
-  const v2 = checkProviders.loadPages({ version: 2, pages: { 'https://y.example': { full: 'f', price: 'p', tokens: 3, drift: 1 } } });
-  assert.strictEqual(v2['https://y.example'].drift, 1);
-});
-
-test('check-providers: drift limit requires repeated full-only changes', () => {
-  assert.strictEqual(checkProviders.DRIFT_LIMIT, 2);
 });
 
 // ---- userscript build (single source of truth: manifest.json) ----

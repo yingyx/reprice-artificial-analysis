@@ -270,6 +270,21 @@
       "rules": {},
       "nameIncludes": [
         {
+          "match": "gpt-6 luna",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.105194
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from same-tier GPT-6.1 Sol and Plus local message ranges",
+          "estimateInputs": {
+            "monthlyUsd": 190.125,
+            "anchorMonthlyUsd": 202.8,
+            "capacityRatio": 18.75,
+            "priceRatio": 0.05
+          }
+        },
+        {
           "match": "gpt-6.1 sol",
           "rule": {
             "type": "multiplier",
@@ -319,8 +334,9 @@
           }
         }
       ],
-      "asOf": "2026-11-25",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - and several numbers moved since the 2026-11-07 review). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Plus column, $20/month; displayed average-month API-equivalent USD: gpt-6.1 sol $202.8, gpt-6.1 terra $202.8, gpt-6.2 sol $286, gpt-6.2 astra $286, gpt-6 sol $286, gpt-6 astra $286, gpt-5.6 sol $374.4. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.098619, 0.098619, 0.06993, 0.06993, 0.06993, 0.06993, 0.053419 (gpt-6.1 sol/terra were 0.0982 and gpt-5.6 sol 0.053667 at the last review; gpt-6 sol/astra stay 0.06993). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns \"gpt-6.2 sol\" and \"gpt-6.2 astra\" = 20/286 = 0.06993, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 20/286 = 0.06993, the most common allowance (4 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Plus has a five-hour window and Pro a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna has no ModelDial estimate and stays at AA list price; other unlisted variants and speed-specific estimates are not inferred. The task's AA model-names file (aa-model-names.json) was unreadable this run (permission denied), so the AA-name cross-check for the new GPT-6.2 patterns could not be executed; pricing verified from the provider page only.",
+      "asOf": "2026-11-29",
+      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - and several numbers moved since the 2026-11-07 review). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Plus column, $20/month; displayed average-month API-equivalent USD: gpt-6.1 sol $202.8, gpt-6.1 terra $202.8, gpt-6.2 sol $286, gpt-6.2 astra $286, gpt-6 sol $286, gpt-6 astra $286, gpt-5.6 sol $374.4. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.098619, 0.098619, 0.06993, 0.06993, 0.06993, 0.06993, 0.053419 (gpt-6.1 sol/terra were 0.0982 and gpt-5.6 sol 0.053667 at the last review; gpt-6 sol/astra stay 0.06993). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns \"gpt-6.2 sol\" and \"gpt-6.2 astra\" = 20/286 = 0.06993, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 20/286 = 0.06993, the most common allowance (4 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Plus has a five-hour window and Pro a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna uses a proxy based on the same tier’s GPT-6.1 Sol allowance, the Plus local message range and Standard API price ratios. Other unlisted variants and speed-specific estimates are not inferred. The rule records the calculation inputs, and data/estimates.json lists the evidence URLs.",
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {
@@ -336,6 +352,21 @@
       "rules": {},
       "nameIncludes": [
         {
+          "match": "gpt-6 luna",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.051184
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from same-tier GPT-6.1 Sol and Plus local message ranges extrapolated to Pro",
+          "estimateInputs": {
+            "monthlyUsd": 1953.75,
+            "anchorMonthlyUsd": 2084,
+            "capacityRatio": 18.75,
+            "priceRatio": 0.05
+          }
+        },
+        {
           "match": "gpt-6.1 sol",
           "rule": {
             "type": "multiplier",
@@ -385,8 +416,9 @@
           }
         }
       ],
-      "asOf": "2026-11-25",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - and Pro 100 estimates were revised down sharply since the 2026-11-07 review: gpt-6.1 sol/terra monthly $2,990 -> $2,084, gpt-6 astra $4,168.67 -> $2,897, gpt-6 sol $4,216.33 -> $2,878.82, gpt-5.6 sol $5,226 -> $4,073.1). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 100 column, $100/month; displayed average-month API-equivalent USD: gpt-6.1 sol $2,084, gpt-6.1 terra $2,084, gpt-6.2 sol $2,897, gpt-6.2 astra $2,897, gpt-6 sol $2,878.82, gpt-6 astra $2,897, gpt-5.6 sol $4,073.1. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.047985, 0.047985, 0.034518, 0.034518, 0.034736, 0.034518, 0.024551. New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 100/2897 = 0.034518, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 100/2897 = 0.034518, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 100 rows are \"Pro 200 对半校准\" (halved from Pro 200 records) and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna has no ModelDial estimate and stays at AA list price; other unlisted variants and speed-specific estimates are not inferred. The task's AA model-names file (aa-model-names.json) was unreadable this run (permission denied), so the AA-name cross-check for the new GPT-6.2 patterns could not be executed; pricing verified from the provider page only.",
+      "asOf": "2026-11-29",
+      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - and Pro 100 estimates were revised down sharply since the 2026-11-07 review: gpt-6.1 sol/terra monthly $2,990 -> $2,084, gpt-6 astra $4,168.67 -> $2,897, gpt-6 sol $4,216.33 -> $2,878.82, gpt-5.6 sol $5,226 -> $4,073.1). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 100 column, $100/month; displayed average-month API-equivalent USD: gpt-6.1 sol $2,084, gpt-6.1 terra $2,084, gpt-6.2 sol $2,897, gpt-6.2 astra $2,897, gpt-6 sol $2,878.82, gpt-6 astra $2,897, gpt-5.6 sol $4,073.1. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.047985, 0.047985, 0.034518, 0.034518, 0.034736, 0.034518, 0.024551. New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 100/2897 = 0.034518, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 100/2897 = 0.034518, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 100 rows are \"Pro 200 对半校准\" (halved from Pro 200 records) and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna uses a proxy based on the same tier’s GPT-6.1 Sol allowance, the Plus local message range and Standard API price ratios. The relative Plus message capacity is extrapolated to this Pro tier. Other unlisted variants and speed-specific estimates are not inferred. The rule records the calculation inputs, and data/estimates.json lists the evidence URLs.",
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {
@@ -402,6 +434,21 @@
       "rules": {},
       "nameIncludes": [
         {
+          "match": "gpt-6 luna",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.051184
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from same-tier GPT-6.1 Sol and Plus local message ranges extrapolated to Pro",
+          "estimateInputs": {
+            "monthlyUsd": 3907.5,
+            "anchorMonthlyUsd": 4168,
+            "capacityRatio": 18.75,
+            "priceRatio": 0.05
+          }
+        },
+        {
           "match": "gpt-6.1 sol",
           "rule": {
             "type": "multiplier",
@@ -451,8 +498,9 @@
           }
         }
       ],
-      "asOf": "2026-11-25",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - small revisions since the 2026-11-07 review plus two new rows). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 200 column, $200/month; displayed average-month API-equivalent USD: gpt-6.1 sol $4,168, gpt-6.1 terra $4,168, gpt-6.2 sol $5,794, gpt-6.2 astra $5,794, gpt-6 sol $5,757.63, gpt-6 astra $5,794, gpt-5.6 sol $8,146.19. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.047985, 0.047985, 0.034518, 0.034518, 0.034736, 0.034518, 0.024551 (vs 0.047977, 0.047977, -, 0.034728, 0.03452, 0.02455 last review; the tiny deltas come from the revised displayed monthlies $4,168 / $5,794 / $5,757.63 / $8,146.19). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 200/5794 = 0.034518, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 200/5794 = 0.034518, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 200 GPT-6.2 rows are \"原记录倍率更新\" and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna has no ModelDial estimate and stays at AA list price; other unlisted variants and speed-specific estimates are not inferred. The task's AA model-names file (aa-model-names.json) was unreadable this run (permission denied), so the AA-name cross-check for the new GPT-6.2 patterns could not be executed; pricing verified from the provider page only.",
+      "asOf": "2026-11-29",
+      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - small revisions since the 2026-11-07 review plus two new rows). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 200 column, $200/month; displayed average-month API-equivalent USD: gpt-6.1 sol $4,168, gpt-6.1 terra $4,168, gpt-6.2 sol $5,794, gpt-6.2 astra $5,794, gpt-6 sol $5,757.63, gpt-6 astra $5,794, gpt-5.6 sol $8,146.19. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.047985, 0.047985, 0.034518, 0.034518, 0.034736, 0.034518, 0.024551 (vs 0.047977, 0.047977, -, 0.034728, 0.03452, 0.02455 last review; the tiny deltas come from the revised displayed monthlies $4,168 / $5,794 / $5,757.63 / $8,146.19). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 200/5794 = 0.034518, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 200/5794 = 0.034518, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 200 GPT-6.2 rows are \"原记录倍率更新\" and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna uses a proxy based on the same tier’s GPT-6.1 Sol allowance, the Plus local message range and Standard API price ratios. The relative Plus message capacity is extrapolated to this Pro tier. Other unlisted variants and speed-specific estimates are not inferred. The rule records the calculation inputs, and data/estimates.json lists the evidence URLs.",
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {
@@ -467,6 +515,21 @@
       },
       "rules": {},
       "nameIncludes": [
+        {
+          "match": "gpt-6 luna",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.049511
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from same-tier GPT-6.1 Sol and Plus local message ranges extrapolated to Pro",
+          "estimateInputs": {
+            "monthlyUsd": 10098.75,
+            "anchorMonthlyUsd": 10772,
+            "capacityRatio": 18.75,
+            "priceRatio": 0.05
+          }
+        },
         {
           "match": "gpt-6.1 sol",
           "rule": {
@@ -517,8 +580,9 @@
           }
         }
       ],
-      "asOf": "2026-11-25",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - small revisions since the 2026-11-07 review plus two new rows). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 500 column, $500/month; displayed average-month API-equivalent USD: gpt-6.1 sol $10,772, gpt-6.1 terra $10,772, gpt-6.2 sol $13,910, gpt-6.2 astra $13,910, gpt-6 sol $14,845.66, gpt-6 astra $13,910, gpt-5.6 sol $21,004.39. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.046417, 0.046417, 0.035945, 0.035945, 0.03368, 0.035945, 0.023805 (vs 0.046414, 0.046414, -, 0.033679, 0.035945, 0.023805 last review; gpt-6 astra and gpt-5.6 sol are unchanged, the rest move only with the revised displayed monthlies). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 500/13910 = 0.035945, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 500/13910 = 0.035945, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 500 GPT-6.2 rows are \"原记录倍率更新\" and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna has no ModelDial estimate and stays at AA list price; other unlisted variants and speed-specific estimates are not inferred. The task's AA model-names file (aa-model-names.json) was unreadable this run (permission denied), so the AA-name cross-check for the new GPT-6.2 patterns could not be executed; pricing verified from the provider page only.",
+      "asOf": "2026-11-29",
+      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - small revisions since the 2026-11-07 review plus two new rows). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 500 column, $500/month; displayed average-month API-equivalent USD: gpt-6.1 sol $10,772, gpt-6.1 terra $10,772, gpt-6.2 sol $13,910, gpt-6.2 astra $13,910, gpt-6 sol $14,845.66, gpt-6 astra $13,910, gpt-5.6 sol $21,004.39. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.046417, 0.046417, 0.035945, 0.035945, 0.03368, 0.035945, 0.023805 (vs 0.046414, 0.046414, -, 0.033679, 0.035945, 0.023805 last review; gpt-6 astra and gpt-5.6 sol are unchanged, the rest move only with the revised displayed monthlies). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 500/13910 = 0.035945, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 500/13910 = 0.035945, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 500 GPT-6.2 rows are \"原记录倍率更新\" and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna uses a proxy based on the same tier’s GPT-6.1 Sol allowance, the Plus local message range and Standard API price ratios. The relative Plus message capacity is extrapolated to this Pro tier. Other unlisted variants and speed-specific estimates are not inferred. The rule records the calculation inputs, and data/estimates.json lists the evidence URLs.",
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {
@@ -1324,13 +1388,14 @@
             "type": "multiplier",
             "value": 0.213
           },
-          "reason": "MiniMax M3 -50% / 2x-usage deal still on the page with no end date stated: docs widget badge \"-50%\", docs plan table monthly credits $47, pricing page MiniMax M3 effective usage row $47 on GOAT, pricing-limits deal card \"minimax-m3-2x-usage\" (\"Every $1 of credit on this model 2x usage\") -> 10/47 = 0.213, same as its pattern; no date appears anywhere on the fetched deal card, so endsAt is null (the previously stored 2026-11-30 is not supported by the current pages)",
+          "reason": "Command Code publishes $47/month of effective GOAT usage for MiniMax M3 during its 50% offer. Neither the plan nor the pricing page specifies an end date.",
           "startsAt": null,
           "endsAt": null
         }
       ],
-      "asOf": "2026-11-23",
-      "notes": "$10/mo (commandcode.ai/docs/plans/goat: \"Your $10 buys up to $100 of credits - up to a 10x multiplier\"; commandcode.ai/pricing GOAT card \"Up to $100 in credits included [Up to ~$100 usage with deals]\"); usage limits unchanged ($20 per 5 hours, $50 per week, $100 per month - docs Usage limits section and pricing-limits windows table). Re-verified against pages fetched 2026-11-23 (commandcode.ai/docs/plans/goat, commandcode.ai/pricing, plus commandcode.ai/docs/resources/pricing-limits for the deals section): two model additions since the 2026-11-17 review. (1) The plan now includes the stable Tencent Hy4 at $20 monthly credits (docs new-models table row \"Tencent Hy4 ... $20\" and the requests-estimates row \"Tencent Hy4 1,220/3,060/6,120\") -> new pattern \"hy4\" = 10/20 = 0.5, inserted after \"hy4 preview\" and \"hy4 flash\" so those variants keep their own values (preview $20 -> 0.5, flash $15 -> 0.667); this supersedes the previous review's note that the plan carried only Tencent Hy4 Preview - and AA's \"Tencent Hy4\" label (verified on AA at the previous review) now reprices. (2) Inkling 2 Mini joined as a New-models row at $15 (docs note \"Qwen 4 Max, Tencent Hy4 Flash and Inkling 2 Mini start at $15\") -> new pattern \"inkling 2 mini\" = 10/15 = 0.667, placed before the \"inkling 2\" exclude; the exclude stays so AA labels such as \"Inkling 2 Small\" (previously on AA, never in the plan, now gone from the plan widget too) and any plain \"Inkling 2\" remain at AA list price. The models widget now reads \"GOAT plan 76 / All plans 107 / Deals 3 / Free 2\" = 74 paid + 2 free: the free rows are Flint and Glyph Cluster (Flint newly listed free; Inkling 2 Small gone) -> NO patterns, stay at AA list price. MiniMax M3's -50% / 2x-usage deal is still on the page (docs widget badge \"-50%\", plan table monthly credits $47, pricing page effective-usage row $47 on GOAT, pricing-limits deal card \"minimax-m3-2x-usage\") and NO end date is stated anywhere on the fetched deal card -> promo kept at 10/47 = 0.213 with endsAt null (changed from the previously stored 2026-11-30, which no fetched page supports); same value as its pattern. The \"minimax m3.1 flash\" -> 0.5 ordering-guard promo stays first in promos (AA's \"MiniMax-M3.1-Flash\" matchKey \"minimaxm31flash\" contains \"minimaxm3\"). Boosted allowances deepseek-v4.1-flash / glm-5.3-flash / ling-3.1-flash / ling-3.1-flash-1019 at $100 and glm-5.3 at $70 are baked into the pattern values (docs deals section states no end dates; glm-5.3-flash only says \"while capacity lasts\") with no promo entries. All other nameIncludes values recompute to the same numbers as the previous review, verified row by row against the docs per-model tables: $100 DeepSeek V4.1 Flash, GLM-5.3 Flash, Ling 3.1 Flash, Ling 3.1 Flash 1019 -> 0.1; $70 GLM-5.2, Tencent Hy3, Qwen 3.8 27B, GLM-5.3 -> 0.143; $60 DeepSeek V4 Flash, DeepSeek V4.1 Flash Fast, Kimi K2.7 Code -> 0.167; $50 LongCat 2.0 -> 0.2; $47 MiniMax M3 -> 0.213; $40 Gemini 3.8 Flash, Gemini 3.7 Flash -> 0.25; $33 Qwen 3.7 Max, Qwen 3.7 Plus, Qwen 3.6 Plus -> 0.303; $15 Qwen 4 Max, Tencent Hy4 Flash, Inkling 2 Mini -> 0.667; $10 Claude Sonnet 5.5 and MiMo V2.6 Pro UltraSpeed -> 1; everything else $20 -> 0.5 (manualRatio/defaultRule stay 10/20 = 0.5, still the most common allowance). Excludes kept ahead of the family patterns: \"quasar\", \"glm 5v turbo\", \"glm-5-turbo\", \"hy3-preview\", \"inkling 2\". Zero-hit patterns kept intentionally because the plan model is not on AA yet: glm-5.3 flashx, glm-5.2 fast, qwen 3.8 max prime, qwen 3.8 omni flash, qwen 3.7 flash, kimi k2.7 code highspeed, mimo v2.6 pro ultraspeed, deepseek v4.1 flash fast, deepseek v4.1 flash ultrafast, deepseek v4 flash fast, muse spark 1.3/1.2 contributor, hy4 preview, hy4 flash (AA listed no Hy4 Flash variant at the previous review), ornith 1.5 122b; \"jev\" hits AA's Jev 1.14 label (dated snapshot of the plan's Jev / Jev 1.14.0 models, both $20 -> 0.5); \"qwen 3.8 flash\" hits AA's Qwen3.8-Flash-Next label and \"mistral large 4\" hits AA's Mistral Large 4 plus the earlier Mistral Large 4 Preview label, all at $20 -> 0.5. AA's dated DeepSeek snapshots (V4 Flash 0420/0731, V4 Pro 0424/0813, V4.1 Flash 1017) are repriced by the same patterns as the plan's \"(latest)\"/base rows; effort-variant labels (\"(Max)\", \"(High)\") inherit their base model's pattern. The supplied AA model names file (/home/runner/work/_temp/source-updates/aa-model-names.json) was unreadable in this run (the sandbox denied the external path), so the AA cross-check for the new \"hy4\" and \"inkling 2 mini\" patterns could not be performed; pricing and plan coverage were verified from the provider pages only.",
+      "asOf": "2026-11-29",
+      "notes": "$10/mo (commandcode.ai/docs/plans/goat: \"Your $10 buys up to $100 of credits - up to a 10x multiplier\"; commandcode.ai/pricing GOAT card \"Up to $100 in credits included [Up to ~$100 usage with deals]\"); usage limits unchanged ($20 per 5 hours, $50 per week, $100 per month - docs Usage limits section and pricing-limits windows table). Re-verified against pages fetched 2026-11-23 (commandcode.ai/docs/plans/goat, commandcode.ai/pricing, plus commandcode.ai/docs/resources/pricing-limits for the deals section): two model additions since the 2026-11-17 review. (1) The plan now includes the stable Tencent Hy4 at $20 monthly credits (docs new-models table row \"Tencent Hy4 ... $20\" and the requests-estimates row \"Tencent Hy4 1,220/3,060/6,120\") -> new pattern \"hy4\" = 10/20 = 0.5, inserted after \"hy4 preview\" and \"hy4 flash\" so those variants keep their own values (preview $20 -> 0.5, flash $15 -> 0.667); this supersedes the previous review's note that the plan carried only Tencent Hy4 Preview - and AA's \"Tencent Hy4\" label (verified on AA at the previous review) now reprices. (2) Inkling 2 Mini joined as a New-models row at $15 (docs note \"Qwen 4 Max, Tencent Hy4 Flash and Inkling 2 Mini start at $15\") -> new pattern \"inkling 2 mini\" = 10/15 = 0.667, placed before the \"inkling 2\" exclude; the exclude stays so AA labels such as \"Inkling 2 Small\" (previously on AA, never in the plan, now gone from the plan widget too) and any plain \"Inkling 2\" remain at AA list price. The models widget now reads \"GOAT plan 76 / All plans 107 / Deals 3 / Free 2\" = 74 paid + 2 free: the free rows are Flint and Glyph Cluster (Flint newly listed free; Inkling 2 Small gone) -> NO patterns, stay at AA list price. MiniMax M3's -50% / 2x-usage deal is still on the page (docs widget badge \"-50%\", plan table monthly credits $47, pricing page effective-usage row $47 on GOAT, pricing-limits deal card \"minimax-m3-2x-usage\") and NO end date is stated anywhere on the fetched deal card -> promo kept at 10/47 = 0.213 with endsAt null (changed from the previously stored 2026-11-30, which no fetched page supports); same value as its pattern. The \"minimax m3.1 flash\" -> 0.5 ordering-guard promo stays first in promos (AA's \"MiniMax-M3.1-Flash\" matchKey \"minimaxm31flash\" contains \"minimaxm3\"). Boosted allowances deepseek-v4.1-flash / glm-5.3-flash / ling-3.1-flash / ling-3.1-flash-1019 at $100 and glm-5.3 at $70 are baked into the pattern values (docs deals section states no end dates; glm-5.3-flash only says \"while capacity lasts\") with no promo entries. All other nameIncludes values recompute to the same numbers as the previous review, verified row by row against the docs per-model tables: $100 DeepSeek V4.1 Flash, GLM-5.3 Flash, Ling 3.1 Flash, Ling 3.1 Flash 1019 -> 0.1; $70 GLM-5.2, Tencent Hy3, Qwen 3.8 27B, GLM-5.3 -> 0.143; $60 DeepSeek V4 Flash, DeepSeek V4.1 Flash Fast, Kimi K2.7 Code -> 0.167; $50 LongCat 2.0 -> 0.2; $47 MiniMax M3 -> 0.213; $40 Gemini 3.8 Flash, Gemini 3.7 Flash -> 0.25; $33 Qwen 3.7 Max, Qwen 3.7 Plus, Qwen 3.6 Plus -> 0.303; $15 Qwen 4 Max, Tencent Hy4 Flash, Inkling 2 Mini -> 0.667; $10 Claude Sonnet 5.5 and MiMo V2.6 Pro UltraSpeed -> 1; everything else $20 -> 0.5 (manualRatio/defaultRule stay 10/20 = 0.5, still the most common allowance). Excludes kept ahead of the family patterns: \"quasar\", \"glm 5v turbo\", \"glm-5-turbo\", \"hy3-preview\", \"inkling 2\". Zero-hit patterns kept intentionally because the plan model is not on AA yet: glm-5.3 flashx, glm-5.2 fast, qwen 3.8 max prime, qwen 3.8 omni flash, qwen 3.7 flash, kimi k2.7 code highspeed, mimo v2.6 pro ultraspeed, deepseek v4.1 flash fast, deepseek v4.1 flash ultrafast, deepseek v4 flash fast, muse spark 1.3/1.2 contributor, hy4 preview, hy4 flash (AA listed no Hy4 Flash variant at the previous review), ornith 1.5 122b; \"jev\" hits AA's Jev 1.14 label (dated snapshot of the plan's Jev / Jev 1.14.0 models, both $20 -> 0.5); \"qwen 3.8 flash\" hits AA's Qwen3.8-Flash-Next label and \"mistral large 4\" hits AA's Mistral Large 4 plus the earlier Mistral Large 4 Preview label, all at $20 -> 0.5. AA's dated DeepSeek snapshots (V4 Flash 0420/0731, V4 Pro 0424/0813, V4.1 Flash 1017) are repriced by the same patterns as the plan's \"(latest)\"/base rows; effort-variant labels (\"(Max)\", \"(High)\") inherit their base model's pattern. The MiniMax M3 deal remained listed on November 29, 2026.",
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {
@@ -1347,6 +1412,8 @@
       "nameIncludes": [],
       "asOf": "2026-11-02",
       "notes": "Temporarily paused: Kimi subscription names and quotas have changed substantially. No models are covered until current plan-specific evidence is verified; all retain AA list prices. The historical USD29.37 monthlyFee is retained only as legacy metadata, not a current offer or pricing estimate.",
+      "paused": true,
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {
@@ -1605,6 +1672,20 @@
       "rules": {},
       "nameIncludes": [
         {
+          "match": "gemini 4 hydrogen",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.159792
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateInputs": {
+            "monthlyUsd": 125.1,
+            "monthlyMillionTokens": 1668,
+            "usdPerMillion": 0.075
+          }
+        },
+        {
           "match": "gemini 4 argon",
           "rule": {
             "type": "multiplier",
@@ -1619,8 +1700,9 @@
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; Google column \"AI Pro · Antigravity\". USD 19.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $15/week, Gemini 3.8 Flash $120/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two model estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. No allowance is inferred for other Gemini versions. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-29",
+      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; Google column \"AI Pro · Antigravity\". USD 19.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $15/week, Gemini 3.8 Flash $120/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two model estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances. Google coverage and rates were checked 2026-11-29. Hydrogen and the Ultra Carbon tiers use ModelDial monthly token projections valued at the global Standard cache-read rate. Google AI Pro includes Carbon, but ModelDial has no comparable quota sample for that tier. Inputs and links are in data/estimates.json.",
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {
@@ -1636,6 +1718,34 @@
       "rules": {},
       "nameIncludes": [
         {
+          "match": "gemini 4 carbon",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.209799
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateInputs": {
+            "monthlyUsd": 476.6,
+            "monthlyMillionTokens": 2383,
+            "usdPerMillion": 0.2
+          }
+        },
+        {
+          "match": "gemini 4 hydrogen",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.139851
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateInputs": {
+            "monthlyUsd": 714.975,
+            "monthlyMillionTokens": 9533,
+            "usdPerMillion": 0.075
+          }
+        },
+        {
           "match": "gemini 4 argon",
           "rule": {
             "type": "multiplier",
@@ -1650,8 +1760,28 @@
           }
         }
       ],
-      "asOf": "2026-11-15",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-15 (review date, not a new measurement date; page re-fetched on this date; the Gemini 4 Argon weekly estimate moved $200 -> $201 since the 2026-11-07 review, measurement id google-ultra-5x-argon-20261113, so its pattern recomputes 99.99/871 = 0.114799; Gemini 3.8 Flash is unchanged at $600/week -> 99.99/2600 = 0.038458). Source: https://modeldial.com/subscriptions ; Google column \"AI Ultra 5×\". USD 99.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $201/week, Gemini 3.8 Flash $600/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; monthly equivalent = weekly × 52 ÷ 12 (Argon $871, Flash $2,600); displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two priced estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. New rows since the 2026-11-07 review - Gemini 4 Hydrogen, Gemini 4 Carbon (measurement ids google-*-hydrogen/carbon-20261113) and Claude Sonnet 5.5 / Claude Opus 5.5 (included-google-antigravity-*) - publish token counts and per-$1 token rates but no API-equivalent USD, so they get NO patterns and stay at AA list price; no allowance is inferred for other Gemini versions. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-29",
+      "notes": "ModelDial third-party estimate, reviewed 2026-11-15 (review date, not a new measurement date; page re-fetched on this date; the Gemini 4 Argon weekly estimate moved $200 -> $201 since the 2026-11-07 review, measurement id google-ultra-5x-argon-20261113, so its pattern recomputes 99.99/871 = 0.114799; Gemini 3.8 Flash is unchanged at $600/week -> 99.99/2600 = 0.038458). Source: https://modeldial.com/subscriptions ; Google column \"AI Ultra 5×\". USD 99.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $201/week, Gemini 3.8 Flash $600/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; monthly equivalent = weekly × 52 ÷ 12 (Argon $871, Flash $2,600); displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two priced estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. New rows since the 2026-11-07 review - Gemini 4 Hydrogen, Gemini 4 Carbon (measurement ids google-*-hydrogen/carbon-20261113) and Claude Sonnet 5.5 / Claude Opus 5.5 (included-google-antigravity-*) - publish token counts and per-$1 token rates but no API-equivalent USD, so they get NO patterns and stay at AA list price; no allowance is inferred for other Gemini versions. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances. Google coverage and rates were checked 2026-11-29. Hydrogen and the Ultra Carbon tiers use ModelDial monthly token projections valued at the global Standard cache-read rate. Google AI Pro includes Carbon, but ModelDial has no comparable quota sample for that tier. Inputs and links are in data/estimates.json.",
+      "promos": [
+        {
+          "match": "gemini 4 carbon",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.419597
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateInputs": {
+            "monthlyUsd": 238.3,
+            "monthlyMillionTokens": 2383,
+            "usdPerMillion": 0.1
+          },
+          "startsAt": null,
+          "endsAt": "2026-11-30",
+          "reason": "Public global Standard cache-read rate in effect through 2026-11-30"
+        }
+      ],
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {
@@ -1667,6 +1797,34 @@
       "rules": {},
       "nameIncludes": [
         {
+          "match": "gemini 4 carbon",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.104894
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateInputs": {
+            "monthlyUsd": 1906.6000000000001,
+            "monthlyMillionTokens": 9533,
+            "usdPerMillion": 0.2
+          }
+        },
+        {
+          "match": "gemini 4 hydrogen",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.069927
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateInputs": {
+            "monthlyUsd": 2859.975,
+            "monthlyMillionTokens": 38133,
+            "usdPerMillion": 0.075
+          }
+        },
+        {
           "match": "gemini 4 argon",
           "rule": {
             "type": "multiplier",
@@ -1681,8 +1839,28 @@
           }
         }
       ],
-      "asOf": "2026-11-15",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-15 (review date, not a new measurement date; page re-fetched on this date; the Gemini 4 Argon weekly estimate moved $800 -> $803 since the 2026-11-07 review, measurement id google-ultra-20x-argon-20261113, so its pattern recomputes 199.99/3479.67 = 0.057474; Gemini 3.8 Flash is unchanged at $2399/week -> 199.99/10395.67 = 0.019238). Source: https://modeldial.com/subscriptions ; Google column \"AI Ultra 20×\". USD 199.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $803/week, Gemini 3.8 Flash $2399/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; monthly equivalent = weekly × 52 ÷ 12 (Argon $3,479.67, Flash $10,395.67); displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two priced estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. New rows since the 2026-11-07 review - Gemini 4 Hydrogen, Gemini 4 Carbon (measurement ids google-*-hydrogen/carbon-20261113) and Claude Sonnet 5.5 / Claude Opus 5.5 (included-google-antigravity-*) - publish token counts and per-$1 token rates but no API-equivalent USD, so they get NO patterns and stay at AA list price; no allowance is inferred for other Gemini versions. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-29",
+      "notes": "ModelDial third-party estimate, reviewed 2026-11-15 (review date, not a new measurement date; page re-fetched on this date; the Gemini 4 Argon weekly estimate moved $800 -> $803 since the 2026-11-07 review, measurement id google-ultra-20x-argon-20261113, so its pattern recomputes 199.99/3479.67 = 0.057474; Gemini 3.8 Flash is unchanged at $2399/week -> 199.99/10395.67 = 0.019238). Source: https://modeldial.com/subscriptions ; Google column \"AI Ultra 20×\". USD 199.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $803/week, Gemini 3.8 Flash $2399/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; monthly equivalent = weekly × 52 ÷ 12 (Argon $3,479.67, Flash $10,395.67); displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two priced estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. New rows since the 2026-11-07 review - Gemini 4 Hydrogen, Gemini 4 Carbon (measurement ids google-*-hydrogen/carbon-20261113) and Claude Sonnet 5.5 / Claude Opus 5.5 (included-google-antigravity-*) - publish token counts and per-$1 token rates but no API-equivalent USD, so they get NO patterns and stay at AA list price; no allowance is inferred for other Gemini versions. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances. Google coverage and rates were checked 2026-11-29. Hydrogen and the Ultra Carbon tiers use ModelDial monthly token projections valued at the global Standard cache-read rate. Google AI Pro includes Carbon, but ModelDial has no comparable quota sample for that tier. Inputs and links are in data/estimates.json.",
+      "promos": [
+        {
+          "match": "gemini 4 carbon",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.209787
+          },
+          "estimateKind": "proxy",
+          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateInputs": {
+            "monthlyUsd": 953.3000000000001,
+            "monthlyMillionTokens": 9533,
+            "usdPerMillion": 0.1
+          },
+          "startsAt": null,
+          "endsAt": "2026-11-30",
+          "reason": "Public global Standard cache-read rate in effect through 2026-11-30"
+        }
+      ],
+      "publishedAt": "2026-11-29T00:00:00.000Z",
       "builtin": true
     },
     {

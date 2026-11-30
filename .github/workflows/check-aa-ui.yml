@@ -13,67 +13,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  probe:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    outputs:
-      confirmed: ${{ steps.probe.outputs.confirmed }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Scan eligible AA charts and retry possible regressions
-        id: probe
-        run: |
-          mkdir -p dist/aa-ui
-          echo '[]' > dist/aa-ui/confirmed.json
-          initial=0
-          AA_UI_ARTIFACTS=dist/aa-ui/initial npm run check:aa-ui || initial=$?
-          result=$initial
-          confirmed=false
-          if [[ "$initial" == 1 ]]; then
-            retry=0
-            AA_UI_ARTIFACTS=dist/aa-ui/retry npm run check:aa-ui || retry=$?
-            result=$retry
-            if [[ "$retry" == 1 ]]; then
-              jq -s '
-                [.[0].charts[] | select(.status == "regression") | .chart] as $first
-                | [.[1].charts[] | select(.status == "regression") | .chart] as $retry
-                | $first - ($first - $retry)
-              ' dist/aa-ui/{initial,retry}/report.json > dist/aa-ui/confirmed.json
-              if jq -e 'length > 0' dist/aa-ui/confirmed.json >/dev/null; then confirmed=true; fi
-            fi
-          fi
-          echo "confirmed=$confirmed" >> "$GITHUB_OUTPUT"
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-          printf 'AA UI check: initial=%s, final=%s, confirmed regression=%s. Codes: 0 pass, 1 regression, 2 AA unavailable, 3 harness error.\n' \
-            "$initial" "$result" "$confirmed" >> "$GITHUB_STEP_SUMMARY"
-          for run in initial retry; do
-            if [[ -f "dist/aa-ui/$run/report.json" ]]; then
-              jq -r --arg run "$run" '"- \($run): \(.pages | length) pages, \(.charts | length) charts, \([.charts[] | select(.status == "regression")] | length) regressions."' \
-                "dist/aa-ui/$run/report.json" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: aa-ui-evidence
-          path: dist/aa-ui/
-          retention-days: 14
-      - name: Flag chart coverage gaps or scan failures
-        if: steps.probe.outputs.result != '0'
-        run: exit 1
-
-  diagnose:
-    needs: probe
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.probe.outputs.confirmed == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 78
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     outputs:
       patch: ${{ steps.validate.outputs.patch }}
     steps:
@@ -83,24 +29,90 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v8
-        with:
-          name: aa-ui-evidence
-          path: dist/aa-ui/before
-      - name: Select one confirmed group with matching native and inline data
-        id: triage
+      - name: Install Chromium test dependencies
+        timeout-minutes: 6
         run: |
-          ready=$(node scripts/check-aa-ui-repair.js triage dist/aa-ui/before dist/aa-ui/triage.jsonl dist/aa-ui/target.json)
-          echo "ready=$ready" >> "$GITHUB_OUTPUT"
-          if [[ "$ready" == false ]]; then
-            echo 'No confirmed group had enough matching native and inline data for an automated repair. See the triage artifact.' >> "$GITHUB_STEP_SUMMARY"
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Scan AA charts and retry affected routes
+        id: probe
+        timeout-minutes: 22
+        run: |
+          mkdir -p dist/aa-ui
+          echo '[]' > dist/aa-ui/confirmed.json
+          initial=0
+          AA_UI_ARTIFACTS=dist/aa-ui/initial timeout --kill-after=10s 12m npm run check:aa-ui || initial=$?
+          retry=0
+          if [[ "$initial" == 1 || "$initial" == 2 ]]; then
+            export AA_UI_RETRY_FILE=dist/aa-ui/initial/report.json
+            AA_UI_ARTIFACTS=dist/aa-ui/retry timeout --kill-after=10s 8m npm run check:aa-ui || retry=$?
+            if [[ "$retry" == 1 ]]; then
+              jq -s '
+                [.[0].charts[] | select(.status == "regression") | .chart] as $first
+                | [.[1].charts[] | select(.status == "regression") | .chart] as $retry
+                | $first - ($first - $retry)
+              ' dist/aa-ui/{initial,retry}/report.json > dist/aa-ui/confirmed.json
+            fi
           fi
-      - if: steps.triage.outputs.ready == 'true'
+          confirmed=$(jq 'length' dist/aa-ui/confirmed.json)
+          status=pass
+          if (( initial > 2 || retry > 2 )); then
+            status='scan failed or timed out'
+          elif (( confirmed > 0 )); then
+            status='confirmed regression'
+          elif (( initial == 2 || retry == 2 )) || { [[ -f dist/aa-ui/initial/report.json ]] &&
+              jq -e '.discovery.error or any(.charts[]; .status == "site-unavailable") or any(.pages[]; (.issues | length) > 0)' dist/aa-ui/initial/report.json >/dev/null; }; then
+            status='AA inspection incomplete'
+          elif (( initial == 1 )); then
+            status='regression not confirmed'
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "confirmed=$confirmed" >> "$GITHUB_OUTPUT"
+          printf 'AA UI status: %s. Confirmed chart regressions: %s.\n' "$status" "$confirmed" >> "$GITHUB_STEP_SUMMARY"
+          for scan in initial retry; do
+            if [[ -f "dist/aa-ui/$scan/report.json" ]]; then
+              jq -r --arg scan "$scan" '"- \($scan): \(.pages | length) pages, \(.charts | length) charts, \(.status)."' "dist/aa-ui/$scan/report.json" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - name: Select a repair target and check for an existing attempt
+        id: gate
+        if: github.ref == 'refs/heads/main' && steps.probe.outputs.confirmed != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list --head fix/aa-ui-compatibility --base main --state open --json number --jq '.[0].number // empty')
+          if [[ -n "$open" ]]; then
+            echo "Repair skipped while PR #$open is open." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          ready=$(node scripts/check-aa-ui-repair.js triage dist/aa-ui dist/aa-ui/triage.jsonl dist/aa-ui/target.json)
+          if [[ "$ready" != true ]]; then
+            echo 'Repair skipped because the confirmed charts lack matching native and inline evidence.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          key=$(node scripts/check-aa-ui-repair.js fingerprint dist/aa-ui/target.json)
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            recent=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=aa-ui-repair-attempt" --jq '.artifacts[] | select(.expired == false and (.created_at | fromdateiso8601) > (now - 172800)) | .workflow_run.id')
+            for run in $recent; do
+              prior="$RUNNER_TEMP/aa-ui-attempt-$run"
+              if gh run download "$run" --name aa-ui-repair-attempt --dir "$prior" &&
+                [[ -f "$prior/attempt-key" && "$(cat "$prior/attempt-key")" == "$key" ]]; then
+                echo 'An identical repair target was attempted in the past 48 hours. Repair skipped.' >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            done
+          fi
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Install OpenCode
+        if: steps.gate.outputs.ready == 'true'
+        timeout-minutes: 4
         run: npm install --global opencode-ai@1.19.4
-      - name: Ask OpenCode to diagnose and patch the extension
-        if: steps.triage.outputs.ready == 'true'
+      - name: Ask OpenCode for a repair
+        if: steps.gate.outputs.ready == 'true'
         timeout-minutes: 17
         env:
+          TARGET_KEY: ${{ steps.gate.outputs.key }}
           AGENT_MODEL: ${{ vars.AGENT_MODEL }}
           AGENT_PROVIDER_ID: ${{ vars.AGENT_PROVIDER_ID }}
           AGENT_BASE_URL: ${{ vars.AGENT_BASE_URL }}
@@ -108,12 +120,14 @@ jobs:
           OPENCODE_DISABLE_AUTOUPDATE: 'true'
           OPENCODE_PERMISSION: >-
             {"*":"deny","read":{"*":"deny","**/src/content/extract.js":"allow","**/src/content/chart-integration.js":"allow",
-            "src/content/extract.js":"allow","src/content/chart-integration.js":"allow"},
+            "**/test/live-aa-ui.js":"allow","**/dist/aa-ui/target.json":"allow",
+            "src/content/extract.js":"allow","src/content/chart-integration.js":"allow",
+            "test/live-aa-ui.js":"allow","dist/aa-ui/target.json":"allow"},
             "edit":{"*":"deny","**/src/content/extract.js":"allow","**/src/content/chart-integration.js":"allow",
             "src/content/extract.js":"allow","src/content/chart-integration.js":"allow"}}
         run: |
           if [[ "$AGENT_MODEL" != */* || -z "$AGENT_API_KEY" ]]; then
-            echo '::error::Configure the AGENT_MODEL variable and AGENT_API_KEY secret used by Update sources.'
+            echo '::error::Configure AGENT_MODEL and AGENT_API_KEY.'
             exit 1
           fi
           export OPENCODE_CONFIG_CONTENT="$(node -e '
@@ -123,65 +137,69 @@ jobs:
             if (env.AGENT_BASE_URL) options.baseURL = env.AGENT_BASE_URL;
             console.log(JSON.stringify({ provider: { [provider]: { options } }, agent: { build: { steps: 14 } } }));
           ')"
-          evidence=$(jq '[.evidence[] | {chart, stage, anchor, axes, mapping} |
-            .mapping |= (.rowArrayKey = .recordPath[-1] | del(.recordPath))]' dist/aa-ui/target.json)
-          extract_line=$(awk '/^  function extractReleaseData\(/ { print NR; exit }' src/content/extract.js)
-          anchors_line=$(awk '/^  var RELEASE_ANCHORS =/ { print NR; exit }' src/content/chart-integration.js)
-          agent_status=0
-          timeout --kill-after=15s 15m opencode run --pure --agent build --model "$AGENT_MODEL" \
-            "$(cat .github/aa-ui-agent-prompt.md
-              printf '\nRead src/content/extract.js at offset %s with limit 65.\n' "${extract_line:-1}"
-              printf 'Read src/content/chart-integration.js at offset %s with limit 30.\n' "${anchors_line:-1}"
-              printf '\nSelected evidence (JSON)\n%s\n' "$evidence")" \
-            >dist/aa-ui/agent.log 2>&1 || agent_status=$?
-          if [[ "$agent_status" == 124 || "$agent_status" == 137 ]]; then
-            if git diff --quiet HEAD -- src/content/extract.js src/content/chart-integration.js; then
-              echo '::error::OpenCode was interrupted before writing a candidate patch. See the diagnosis artifact.'
-            else
-              echo "::warning::OpenCode was interrupted (exit $agent_status). The candidate must still pass verification."
-              echo 'OpenCode was interrupted after writing changes. Verifying the candidate against the full test suite and browser scan.' >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
+          printf '%s\n' "$TARGET_KEY" > dist/aa-ui/attempt-key
+          status=0
+          prompt=$(cat .github/aa-ui-agent-prompt.md)
+          timeout --kill-after=10s 15m opencode run --pure --agent build --model "$AGENT_MODEL" "$prompt" >dist/aa-ui/agent.log 2>&1 || status=$?
+          if (( status != 0 )); then
+            echo "Repair agent exited with status $status. Any candidate must pass verification." >> "$GITHUB_STEP_SUMMARY"
           fi
-          exit "$agent_status"
-      - name: Verify and export the proposed fix
+      - name: Verify and export the repair
         id: validate
-        if: steps.triage.outputs.ready == 'true'
+        if: steps.gate.outputs.ready == 'true'
+        timeout-minutes: 20
         run: |
           allowed=(src/content/extract.js src/content/chart-integration.js)
           git diff --quiet HEAD -- . ':(exclude)src/content/extract.js' ':(exclude)src/content/chart-integration.js'
           test -z "$(git ls-files --others --exclude-standard)"
           if git diff --quiet HEAD -- "${allowed[@]}"; then
-            echo 'OpenCode found no patch to verify. See the diagnosis artifact.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'The repair agent did not supply a patch.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git diff --check HEAD
-          npm ci
-          npx playwright install --with-deps chromium
-          node test/run-tests.js
-          node test/integration-test.js
-          node test/check-providers-test.js
-          result=0
-          AA_UI_TARGET_FILE=dist/aa-ui/target.json AA_UI_ARTIFACTS=dist/aa-ui/after npm run check:aa-ui || result=$?
-          if (( result > 1 )); then exit "$result"; fi
-          node scripts/check-aa-ui-repair.js verify dist/aa-ui/before dist/aa-ui/after dist/aa-ui/target.json >> "$GITHUB_STEP_SUMMARY"
+          npm test
+          export AA_UI_TARGET_FILE=dist/aa-ui/target.json
+          verify_scan() {
+            local out="$1" limit="$2" result=0
+            AA_UI_ARTIFACTS="$out" timeout --kill-after=10s "$limit" npm run check:aa-ui || result=$?
+            if (( result > 1 )); then return "$result"; fi
+            node scripts/check-aa-ui-repair.js verify dist/aa-ui "$out" "$AA_UI_TARGET_FILE" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          set -o pipefail
+          if ! verify_scan dist/aa-ui/after-target 6m; then
+            echo 'Repair verification failed on the target routes.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          full=$(node scripts/check-aa-ui-repair.js needs-full)
+          if [[ "$full" == true ]] && ! AA_UI_FULL_SCAN=true verify_scan dist/aa-ui/after-full 11m; then
+            echo 'Repair verification failed on the full scan.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           git diff --no-ext-diff --no-textconv HEAD -- "${allowed[@]}" >dist/aa-ui/fix.patch
           echo 'patch=true' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: aa-ui-diagnosis
-          path: |
-            dist/aa-ui/agent.log
-            dist/aa-ui/triage.jsonl
-            dist/aa-ui/target.json
-            dist/aa-ui/after/
-            dist/aa-ui/fix.patch
+          name: aa-ui-evidence
+          path: dist/aa-ui/
           retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && hashFiles('dist/aa-ui/attempt-key') != '' }}
+        with:
+          name: aa-ui-repair-attempt
+          path: dist/aa-ui/attempt-key
+          retention-days: 3
+      - name: Report the live AA result
+        if: ${{ !cancelled() && steps.probe.outputs.status != 'pass' && steps.probe.outputs.status != 'regression not confirmed' }}
+        env:
+          SCAN_STATUS: ${{ steps.probe.outputs.status }}
+        run: |
+          echo "::error::${SCAN_STATUS:-AA scan did not complete}. See the run summary."
+          exit 1
 
   propose:
-    needs: diagnose
-    if: ${{ !cancelled() && needs.diagnose.result == 'success' && needs.diagnose.outputs.patch == 'true' }}
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.patch == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -193,7 +211,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          name: aa-ui-diagnosis
+          name: aa-ui-evidence
           path: dist/aa-ui
       - name: Apply the validated patch to the tested revision
         id: apply
@@ -201,9 +219,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          open=$(gh pr list --head fix/aa-ui-compatibility --state open --json number --jq length)
+          open=$(gh pr list --head fix/aa-ui-compatibility --base main --state open --json number --jq length)
           if [[ "$latest" != "$GITHUB_SHA" || "$open" != 0 ]]; then
-            echo 'Skipping proposal: main moved or an AA UI fix is already awaiting review.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Proposal skipped because main changed or a repair is already pending.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git apply --check --include=src/content/extract.js --include=src/content/chart-integration.js dist/aa-ui/fix.patch
@@ -224,6 +242,6 @@ jobs:
           title: 'fix: restore AA chart repricing'
           commit-message: 'fix: restore AA chart repricing'
           body: |
-            The Chromium check reproduced an AA chart regression. The repository tests passed with this patch, and a full live scan verified the selected repair without introducing new regressions. Other detected coverage gaps are tracked in the workflow run.
+            The Chromium check reproduced an AA chart regression. The repository tests and live verification passed for the selected repair.
 
-            Review the patch and the before/after evidence in the [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+            Review the before/after evidence and verification scope in the [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).

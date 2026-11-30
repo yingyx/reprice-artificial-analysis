@@ -3,248 +3,170 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { isDeepStrictEqual: equal } = require('node:util');
+const { isDeepStrictEqual } = require('node:util');
+const { byId, profileHash, readJson, writeJson } = require('./check-providers.js');
 const { validateProfile } = require('./build-sources.js');
-const { loadPages } = require('./check-providers.js');
+const { modelKey } = require('./provider-evidence.js');
+const { estimateSource, managedModels } = require('./source-estimates.js');
 
-const SOURCES = 'data/sources.json';
-const HASHES = 'data/.state/page-hashes.json';
-const MAX_ALLOWANCE_CHANGE = 0.2;
-const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
-const show = (ref, file) => JSON.parse(execFileSync('git', ['show', ref + ':' + file], { encoding: 'utf8' }));
-const byId = doc => new Map(doc.sources.map(source => [source.id, source]));
-const words = value => new Set((value || '').split(/\s+/).filter(Boolean));
-const positive = value => Number.isFinite(value) && value > 0;
-
-function allowance(source, rule) {
-  if (source?.kind !== 'subscription' || rule?.type !== 'multiplier') return null;
-  if (!positive(source.monthlyFee) || !positive(rule.value)) return null;
-  const amount = source.monthlyFee / rule.value;
-  return positive(amount) ? amount : null;
+function candidateProfile(record, result) {
+  if (result?.status === 'unchanged' && record.profile) return record.profile;
+  if (result?.status !== 'update' || result.source?.id !== record.id) {
+    throw new Error('No completed result for this source');
+  }
+  const { source } = result;
+  const mustKeep = new Set(managedModels(record.id).map(modelKey));
+  for (const property of ['nameIncludes', 'promos']) {
+    const managed = profile => (profile?.[property] || []).filter(entry => mustKeep.has(modelKey(entry.match)));
+    if (!isDeepStrictEqual(managed(source), managed(record.profile))) throw new Error('Estimator-owned rules were edited');
+  }
+  const candidate = { ...source, asOf: record.profile?.asOf || '2000-01-01' };
+  delete candidate.publishedAt;
+  validateProfile(candidate, record.id);
+  if (!['subscription', 'usage'].includes(candidate.kind) || !Array.isArray(candidate.nameIncludes) ||
+    (candidate.kind === 'subscription' && (!(candidate.monthlyFee > 0) || !(candidate.manualRatio > 0))) ||
+    typeof candidate.notes !== 'string' || !candidate.notes.trim() || candidate.paused) {
+    throw new Error('Incomplete pricing source or evidence notes');
+  }
+  if (profileHash(candidate) !== profileHash(record.profile) && record.profile?.notes === candidate.notes) {
+    throw new Error('Changed pricing requires updated evidence notes');
+  }
+  return candidate;
 }
 
-// Mask only multiplier values. Everything that controls coverage, priority,
-// fees, promotions, or overrides must stay identical for an automatic merge.
-function quotaShape(source) {
-  const { notes, asOf, manualRatio, defaultRule, nameIncludes, ...rest } = source;
-  const mask = rule => rule.type === 'multiplier' ? { ...rule, value: null } : rule;
-  return {
-    ...rest,
-    defaultRule: mask(defaultRule),
-    nameIncludes: nameIncludes?.map(entry => ({ ...entry, rule: mask(entry.rule) }))
-  };
+function repriceForNewFee(previous, candidate, evidence) {
+  if (previous?.monthlyFee === candidate.monthlyFee || !managedModels(candidate.id).length) return candidate;
+  const estimated = estimateSource(candidate, evidence.table, evidence.official).profile;
+  for (const entry of [...estimated.nameIncludes, ...(estimated.promos || [])]) {
+    if (!entry.estimateInputs) continue;
+    entry.rule = { ...entry.rule, value: Number((candidate.monthlyFee / entry.estimateInputs.monthlyUsd).toFixed(6)) };
+  }
+  validateProfile(estimated, candidate.id);
+  return estimated;
 }
 
-function reviewReason(before, after, provider, unavailable, today) {
-  if (!before) return 'New pricing source';
-  if (!provider || unavailable.has(after.id)) return 'Pricing evidence unavailable to the detector';
-  if (before.kind !== 'subscription' || !equal(quotaShape(before), quotaShape(after))) {
-    return 'Plan fee, model coverage, promotion or rule structure changed';
-  }
-  if (after.asOf !== today || after.asOf <= before.asOf
-      || typeof after.notes !== 'string' || !after.notes.trim() || after.notes === before.notes) {
-    return 'Updated review date and evidence notes required';
-  }
-  if (after.defaultRule.type !== 'multiplier' || after.defaultRule.value !== after.manualRatio) {
-    return 'Default multiplier and summary multiplier must agree';
-  }
+function publishVersion(source, current, startedAt) {
+  const day = startedAt.slice(0, 10);
+  const revision = current?.publishedAt >= startedAt
+    ? new Date(Date.parse(current.publishedAt) + 1).toISOString() : startedAt;
+  return { ...source, asOf: current?.asOf > day ? current.asOf : day, publishedAt: revision };
+}
 
-  const pairs = [
-    [{ type: 'multiplier', value: before.manualRatio }, after.defaultRule],
-    [before.defaultRule, after.defaultRule]
-  ];
-  (before.nameIncludes || []).forEach((entry, index) => pairs.push([entry.rule, after.nameIncludes[index].rule]));
-  let changed = false;
-  for (const [oldRule, newRule] of pairs) {
-    if (equal(oldRule, newRule)) continue;
-    changed = true;
-    const oldAmount = allowance(before, oldRule);
-    const newAmount = allowance(after, newRule);
-    if (oldAmount === null || newAmount === null) return 'Allowance could not be derived from a positive multiplier';
-    if (Math.abs(newAmount / oldAmount - 1) > MAX_ALLOWANCE_CHANGE + 1e-9) {
-      return 'An implied monthly allowance changed by more than 20%';
+function planUpdates(doc, plan, pending, getResult) {
+  const base = byId(doc);
+  const next = new Map([...base, ...Object.entries(pending)]);
+  const checkpoints = {};
+  const summary = [];
+  let publish = false;
+  for (const record of plan.records) {
+    const { id } = record;
+    if (record.skipped) {
+      summary.push({ id, status: record.skipped });
+      continue;
     }
+    const previous = next.get(id);
+    let candidate = record.profile;
+    let checked = record.verified;
+    let error;
+    if (record.needsAgent) {
+      try {
+        const verified = candidateProfile(record, getResult(id));
+        candidate = repriceForNewFee(record.profile, verified, record.evidence);
+        checked = true;
+      } catch (failure) {
+        error = failure.message;
+      }
+    }
+    const changed = candidate && profileHash(candidate) !== profileHash(previous);
+    if (changed) {
+      if (profileHash(candidate) === profileHash(base.get(id))) {
+        next.set(id, base.get(id));
+      } else {
+        candidate = publishVersion(candidate, previous, plan.now);
+        validateProfile(candidate, id);
+        next.set(id, candidate);
+      }
+      publish = true;
+    }
+    const state = profileHash(next.get(id));
+    const inReview = state !== profileHash(base.get(id));
+    checkpoints[id] = {
+      ...(checked && record.agentFingerprint && { agentFingerprint: record.agentFingerprint }),
+      evidenceFingerprint: record.evidenceFingerprint,
+      version: state,
+      status: error ? 'failed' : !record.estimateComplete || record.evidence.errors.length ? 'incomplete' :
+        inReview ? 'pending review' : checked ? 'verified' : 'unavailable'
+    };
+    summary.push({
+      id, status: checkpoints[id].status, inReview, checkedAt: plan.now,
+      detail: [error, ...record.evidence.errors.map(item => item.error),
+        !record.estimateComplete && 'Direct or proxy estimate inputs unavailable'].filter(Boolean).join('. ')
+    });
   }
-  return changed ? null : 'Evidence notes changed without a quota change';
+
+  return { doc: { ...doc, sources: [...next.values()] }, checkpoints, summary, publish };
+}
+
+function git(...args) {
+  return execFileSync('git', args, { encoding: 'utf8' }).trim();
+}
+
+function previousCandidates(ref) {
+  if (!ref) return {};
+  const prices = 'data/sources.json';
+  const fork = byId(JSON.parse(git('show', git('merge-base', 'HEAD', ref) + ':' + prices)));
+  const proposed = byId(JSON.parse(git('show', ref + ':' + prices)));
+  const current = byId(readJson(prices));
+  return Object.fromEntries([...proposed].filter(([id, entry]) => {
+    const previous = profileHash(fork.get(id));
+    return profileHash(entry) !== previous && profileHash(current.get(id)) === previous &&
+      !/^glm-coding-|^kimi-allegretto$/.test(id) && !current.get(id)?.paused;
+  }));
 }
 
 function cell(value) {
-  return String(value).replace(/[&<>`|*_\[\]\\]/g, char => '&#' + char.charCodeAt(0) + ';')
-    .replace(/\r?\n/g, ' ');
+  return String(value).replace(/[&<>|]/g, char => '&#' + char.charCodeAt() + ';').replace(/\s+/g, ' ');
 }
 
-const dollars = value => value == null ? '—' : '$' + value.toFixed(2);
-const transition = (from, to) => from === to ? from : from + ' → ' + to;
-
-function ruleLabel(entry) {
-  if (!entry) return '—';
-  const { rule, startsAt, endsAt } = entry;
-  let label = rule.type;
-  if (rule.type === 'multiplier') label = rule.value + '×';
-  if (rule.type === 'absolute') label = '$' + rule.value + ' absolute';
-  if (rule.type === 'formula') label = rule.expr;
-  if (startsAt || endsAt) label += ' (' + (startsAt || 'open') + ' to ' + (endsAt || 'open') + ')';
-  return label;
-}
-
-function ruleRows(before, after, kind, oldEntries, newEntries) {
-  const oldRules = new Map(oldEntries.map(entry => [entry.match, entry]));
-  const newRules = new Map(newEntries.map(entry => [entry.match, entry]));
-  const rows = [];
-  for (const match of new Set([...oldRules.keys(), ...newRules.keys()])) {
-    const oldEntry = oldRules.get(match);
-    const newEntry = newRules.get(match);
-    const from = allowance(before, oldEntry?.rule);
-    const to = allowance(after, newEntry?.rule);
-    if (equal(oldEntry, newEntry) && from === to) continue;
-    const delta = from !== null && to !== null && from !== to
-      ? (to > from ? '+' : '') + ((to / from - 1) * 100).toFixed(1) + '%'
-      : '—';
-    const status = !oldEntry ? ' · added' : !newEntry ? ' · removed' : '';
-    rows.push([match, kind + status, dollars(from), dollars(to), delta, transition(ruleLabel(oldEntry), ruleLabel(newEntry))]
-      .map(cell).join(' | '));
+function main(mode, dir) {
+  const pendingFile = path.join(dir, 'pending.json');
+  if (mode === 'pending') {
+    writeJson(pendingFile, previousCandidates(process.env.REVIEW_REF));
+    return;
   }
-  return rows;
-}
-
-function report(title, changes, base, providers, reasons) {
-  const lines = [
-    title, '',
-    'For subscriptions, monthly allowances are implied API-equivalent USD amounts (monthly fee ÷ multiplier).',
-    'Model labels below are the stored match patterns or exact model IDs. An em dash means no amount is available.', ''
-  ];
-  for (const [id, after] of changes) {
-    const before = base.get(id);
-    lines.push('### ' + cell(after.name) + ' (`' + id + '`)', '');
-    if (reasons.has(id)) lines.push('- Review: ' + reasons.get(id));
-    lines.push('- Monthly fee: ' + transition(dollars(before?.monthlyFee), dollars(after.monthlyFee)));
-    lines.push('- Summary multiplier: ' + transition(String(before?.manualRatio ?? '—'), String(after.manualRatio ?? '—')));
-    lines.push('- Evidence date: ' + transition(before?.asOf || '—', after.asOf));
-    if (!equal(before?.defaultRule, after.defaultRule)) {
-      const oldDefault = before && { rule: before.defaultRule };
-      lines.push('- Default rule: ' + cell(transition(ruleLabel(oldDefault), ruleLabel({ rule: after.defaultRule }))));
-    }
-    if (before && before.name !== after.name) lines.push('- Previous plan name: ' + cell(before.name));
-    for (const { url } of providers.get(id)?.pages || []) lines.push('- Evidence: <' + url + '>');
-    if (before?.notes !== after.notes) lines.push('- Evidence notes updated in `data/sources.json`.');
-    for (const [field, label] of [['nameIncludes', 'Model match'], ['promos', 'Promotion']]) {
-      const previous = (before?.[field] || []).map(entry => entry.match);
-      const current = (after[field] || []).map(entry => entry.match);
-      if (!equal(previous.filter(match => current.includes(match)), current.filter(match => previous.includes(match)))) {
-        lines.push('- ' + label + ' priority changed.');
-      }
-    }
-    const exact = source => Object.entries(source?.rules || {}).map(([match, rule]) => ({ match, rule }));
-    const rows = [
-      ...ruleRows(before, after, 'Model match', before?.nameIncludes || [], after.nameIncludes || []),
-      ...ruleRows(before, after, 'Promotion', before?.promos || [], after.promos || []),
-      ...ruleRows(before, after, 'Exact override', exact(before), exact(after))
-    ];
-    if (rows.length) {
-      lines.push('', '| Model | Rule | Before (USD/mo) | After (USD/mo) | Change | Pricing rule |',
-        '| --- | --- | ---: | ---: | ---: | --- |',
-        ...rows.map(row => '| ' + row + ' |'));
-    }
-    lines.push('');
-  }
-  return lines.join('\n');
-}
-
-function main(outputDir) {
-  const baseDoc = show('HEAD', SOURCES);
-  const candidate = read(SOURCES);
-  const base = byId(baseDoc);
-  const ids = candidate.sources.map(s => s.id);
-  if (!equal({ ...candidate, sources: [] }, { ...baseDoc, sources: [] })
-      || !equal(ids.slice(0, base.size), [...base.keys()]) || new Set(ids).size !== ids.length) {
-    throw new Error('The agent changed source order, removed or duplicated a source, or edited document metadata');
-  }
-
-  const providers = new Map(read('data/providers.json').providers.map(p => [p.sourceId, p]));
-  const requested = words(process.env.CHANGED_SOURCES);
-  const unavailable = words(process.env.UNAVAILABLE_SOURCES);
-  const timedOut = process.env.AGENT_TIMED_OUT === 'true';
-  const today = new Date().toISOString().slice(0, 10);
-  const pending = new Map();
-  const reviewHead = process.env.REVIEW_HEAD;
-  if (reviewHead) {
-    const fork = execFileSync('git', ['merge-base', 'HEAD', reviewHead], { encoding: 'utf8' }).trim();
-    const original = byId(show(fork, SOURCES));
-    for (const [id, source] of byId(show(reviewHead, SOURCES))) {
-      if (!equal(source, original.get(id)) && equal(base.get(id), original.get(id))) pending.set(id, source);
+  if (mode !== 'collect') throw new Error('Expected pending or collect');
+  const plan = readJson(path.join(dir, 'plan.json'));
+  const pending = readJson(pendingFile, {});
+  const dirs = fs.readdirSync(dir, { withFileTypes: true }).filter(entry => entry.isDirectory() && entry.name.startsWith('pricing-result-'));
+  const results = new Map();
+  for (const folder of dirs) {
+    for (const file of fs.readdirSync(path.join(dir, folder.name)).filter(name => name.endsWith('.json'))) {
+      const id = file.slice(0, -5);
+      const full = path.join(dir, folder.name, file);
+      results.set(id, results.has(id) ? null : full);
     }
   }
-
-  const auto = new Map();
-  const review = new Map(pending);
-  const reasons = new Map([...pending.keys()].map(id => [id, 'Previously submitted for review']));
-  for (const after of candidate.sources) {
-    const before = base.get(after.id);
-    if (equal(before, after)) continue;
-    if (!requested.has(after.id) || /^glm-coding-|^kimi-allegretto$/.test(after.id)) {
-      throw new Error('The agent changed a source outside its task: ' + after.id);
-    }
-    if (equal(before, { ...after, asOf: before?.asOf })) continue;
-    if (timedOut) {
-      // The agent writes asOf with the completed edit, after checking the source.
-      if (after.asOf !== today || (before && after.asOf <= before.asOf)) continue;
-      try {
-        validateProfile(after, 'Source ' + after.id);
-      } catch (error) {
-        console.warn('Skipping invalid candidate from the interrupted run: ' + error.message);
-        continue;
-      }
-    }
-    const previousProposal = pending.get(after.id);
-    if (previousProposal && equal(previousProposal, { ...after, asOf: previousProposal.asOf })) continue;
-    let reason;
-    if (timedOut) reason = 'OpenCode timed out after writing this candidate';
-    else if (process.env.GITHUB_EVENT_NAME !== 'schedule') reason = 'Manually requested update';
-    else reason = reviewReason(before, after, providers.get(after.id), unavailable, today);
-    if (reason || pending.has(after.id)) {
-      review.set(after.id, after);
-      if (reason) reasons.set(after.id, reason);
-    } else {
-      auto.set(after.id, after);
-    }
-  }
-
-  const state = read(HASHES);
-  const oldState = show('HEAD', HASHES);
-  const oldPages = loadPages(oldState);
-  const proposed = byId(candidate);
-  const unverified = [...requested].filter(id => timedOut || proposed.get(id)?.asOf !== today);
-  // A shared page must be checked again until every affected plan has landed.
-  for (const id of new Set([...review.keys(), ...unavailable, ...unverified])) {
-    for (const { url } of providers.get(id)?.pages || []) {
-      if (Object.hasOwn(oldPages, url)) state.pages[url] = oldPages[url];
-      else delete state.pages[url];
-    }
-  }
-  const write = (file, content) => fs.writeFileSync(path.join(outputDir, file), content);
-  const json = (file, doc) => write(file, JSON.stringify(doc, null, 2) + '\n');
-  const sources = changes => ({ ...baseDoc, sources: [...new Map([...base, ...changes]).values()] });
-  fs.mkdirSync(outputDir, { recursive: true });
-  if (!equal(state, oldState)) json('hashes.json', state);
-  if (auto.size) {
-    json('auto.json', sources(auto));
-    write('auto.md', report('Validated quota adjustments eligible for automatic merge.', auto, base, providers, reasons));
-  }
-  if (!equal(review, pending)) {
-    json('review.json', sources(review));
-    json('combined.json', sources(new Map([...auto, ...review])));
-    write('review.md', report('These pricing changes require human review.', review, base, providers, reasons));
-  }
-  for (const lane of ['auto', 'review']) {
-    const body = path.join(outputDir, lane + '.md');
-    if (!fs.existsSync(body)) continue;
-    const markdown = fs.readFileSync(body, 'utf8');
-    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '\n' + markdown);
-    if (process.env.GITHUB_RUN_ID) {
-      fs.appendFileSync(body, '\n[Workflow run](' + process.env.GITHUB_SERVER_URL
-        + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID + ')\n');
-    }
+  const result = planUpdates(readJson('data/sources.json'), plan, pending, id => {
+    const file = results.get(id);
+    if (!file) throw new Error('Agent did not supply a unique result');
+    return readJson(file);
+  });
+  writeJson(path.join(dir, 'checkpoints.json'), { version: 1, sources: result.checkpoints });
+  const markdown = [
+    '## Pricing verification', '',
+    '| Source | Result | Pending price update | Detail |',
+    '| --- | --- | --- | --- |',
+    ...result.summary.map(row => '| ' + [row.id, row.status, row.inReview ? 'yes' : '', row.detail || ''].map(cell).join(' | ') + ' |'),
+    ''
+  ].join('\n');
+  console.log(markdown);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + '\n');
+  if (result.publish) writeJson('data/sources.json', result.doc);
+  if (process.env.GITHUB_OUTPUT) {
+    const failed = result.summary.filter(row => row.status === 'failed').length;
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, 'publish=' + result.publish + '\nfailed=' + failed + '\n');
   }
 }
 
-main(process.argv[2]);
+module.exports = { planUpdates };
+if (require.main === module) main(process.argv[2], process.argv[3]);

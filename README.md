@@ -51,8 +51,13 @@ Pricing profiles and model caches stay in your browser. No analytics; the extens
 ## Development
 
 ```bash
-node test/run-tests.js
+npm test
+node scripts/build-sources.js
 node scripts/build-userscript.js repriceaa.user.js
 ```
 
 Plain JavaScript. Releases include both the extension ZIP and the generated userscript.
+
+The pricing collector fingerprints structured provider evidence by tier. Scheduled runs keep per-source verification in Actions artifacts and collect validated price changes in the pricing PR. Proxy rules in `data/sources.json` include the monthly allowance and its calculation inputs. `data/estimates.json` identifies the evidence sources. In the UI, subscription amounts assume full quota use. Auto-best uses the AA price when enabled sources supply no quote.
+
+The AA UI workflow scans the catalogue once and retries affected charts. An agent repair must pass a live check on its target routes. Changes to shared extraction or plotting code also require a full scan before the workflow opens a draft PR.

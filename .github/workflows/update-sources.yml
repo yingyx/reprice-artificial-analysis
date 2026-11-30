@@ -6,243 +6,194 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: 'Recheck every configured source regardless of page changes'
+        description: 'Recheck all configured sources'
         type: boolean
         default: false
       sources:
-        description: 'Space-separated source ids to recheck regardless of page changes'
-        required: false
-        default: ''
+        description: 'Space-separated source ids to recheck'
+        type: string
       brief:
-        description: 'Optional task context for the data agent'
-        required: false
-        default: ''
+        description: 'Optional research context'
+        type: string
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: update-sources
   cancel-in-progress: false
 
 env:
-  TITLE: 'chore: update pricing data'
+  PRICING_DIR: dist/pricing
+  REVIEW_BRANCH: chore/update-pricing-data
 
 jobs:
-  update:
+  detect:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      base: ${{ steps.prepare.outputs.base }}
+      review: ${{ steps.prepare.outputs.review }}
+      agent: ${{ steps.detect.outputs.agent }}
+      matrix: ${{ steps.detect.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-
-      - name: Set the temporary plan directory
-        run: echo "PLAN=$RUNNER_TEMP/source-updates" >> "$GITHUB_ENV"
-
-      - name: Detect provider page changes
-        id: detect
-        timeout-minutes: 3
+      - name: Restore checkpoints and pending prices
+        id: prepare
         env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$PRICING_DIR"
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=pricing-checkpoints" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")] | sort_by(.id) | last | .workflow_run.id // empty')
+          if [[ -n "$previous" ]]; then
+            gh run download "$previous" --name pricing-checkpoints --dir "$PRICING_DIR" || echo '::warning::Pricing checkpoints are unavailable. Rechecking current evidence.'
+          fi
+          review=$(gh pr list --head "$REVIEW_BRANCH" --base main --state open --json headRefOid --jq '.[0].headRefOid // ""')
+          if [[ -n "$review" ]]; then git fetch --no-tags origin "$review"; fi
+          REVIEW_REF="$review" node scripts/plan-source-updates.js pending "$PRICING_DIR"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "review=$review" >> "$GITHUB_OUTPUT"
+      - name: Read pricing evidence and plan research
+        id: detect
+        env:
+          FORCE: ${{ inputs.force }}
+          FORCE_SOURCES: ${{ inputs.sources }}
+          BRIEF: ${{ inputs.brief }}
+        run: node scripts/check-providers.js "$PRICING_DIR"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pricing-plan
+          path: |
+            dist/pricing/plan.json
+            dist/pricing/pending.json
+            dist/pricing/tasks/
+          retention-days: 7
+
+  research:
+    needs: detect
+    if: needs.detect.outputs.agent == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.detect.outputs.base }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v8
+        with:
+          name: pricing-plan
+          path: dist/pricing
+      - name: Install OpenCode
+        timeout-minutes: 4
+        run: npm install --global opencode-ai@1.19.4
+      - name: Research the assigned sources
+        timeout-minutes: 23
+        env:
+          PRICING_SOURCES: ${{ matrix.sources }}
           AGENT_MODEL: ${{ vars.AGENT_MODEL }}
           AGENT_PROVIDER_ID: ${{ vars.AGENT_PROVIDER_ID }}
           AGENT_BASE_URL: ${{ vars.AGENT_BASE_URL }}
-          FORCE_SOURCES: ${{ inputs.sources }}
-          FORCE: ${{ inputs.force }}
-        run: |
-          args=()
-          if [[ "$FORCE" == true ]]; then args+=(--force); fi
-          node scripts/check-providers.js "${args[@]}"
-
-      - name: Install OpenCode
-        if: steps.detect.outputs.changed != ''
-        timeout-minutes: 4
-        run: npm install --global opencode-ai@1.19.4
-
-      - name: Prepare AA model names for the data agent
-        if: steps.detect.outputs.changed != ''
-        run: |
-          mkdir -p "$PLAN"
-          timeout --kill-after=10s 90s node scripts/check-patterns.js --names-output "$PLAN/aa-model-names.json" \
-            || echo '::warning::AA model names are unavailable. The agent can still verify provider pricing.'
-
-      - name: Propose pricing updates
-        id: propose
-        if: steps.detect.outputs.changed != ''
-        env:
           AGENT_API_KEY: ${{ secrets.AGENT_API_KEY }}
-          OPENCODE_CONFIG_CONTENT: ${{ steps.detect.outputs.opencode_config }}
           OPENCODE_DISABLE_AUTOUPDATE: 'true'
-          OPENCODE_PERMISSION: >-
-            {"*":"deny","read":{"*":"allow","**/.env*":"deny","**/.git/**":"deny"},"grep":"allow","glob":"allow","webfetch":"allow","edit":{"*":"deny","**/data/sources.json":"allow","data/sources.json":"allow"}}
-          MODEL: ${{ steps.detect.outputs.model }}
-          CHANGED_SOURCES: ${{ steps.detect.outputs.changed }}
-          BRIEF: ${{ inputs.brief }}
         run: |
-          if [[ -z "$AGENT_API_KEY" ]]; then
-            echo '::error::Configure the AGENT_API_KEY repository secret.'
-            exit 1
-          fi
-          # Stop OpenCode before the job deadline so validation and PR creation can still run.
-          agent_status=0
-          timeout --kill-after=15s 30m opencode run --pure --agent build --model "$MODEL" \
-            "$(printf 'Changed source ids: %s\nTask context: %s\nAA model names file: %s/aa-model-names.json\n\n' "$CHANGED_SOURCES" "$BRIEF" "$PLAN"; cat .github/update-sources-prompt.md)" \
-            || agent_status=$?
-          if [[ "$agent_status" == 124 || "$agent_status" == 137 ]]; then
-            echo '::warning::OpenCode reached its time limit. Checking completed entries for a review PR.'
-            echo 'timed_out=true' >> "$GITHUB_OUTPUT"
-          else
-            exit "$agent_status"
-          fi
+          read -r -a sources <<< "$PRICING_SOURCES"
+          node scripts/run-pricing-agent.js "${sources[@]}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pricing-result-${{ matrix.batch }}
+          path: dist/pricing/results/
+          retention-days: 14
 
-      - name: Separate automatic updates from changes that need review
-        id: plan
+  publish:
+    needs: [detect, research]
+    if: ${{ !cancelled() && needs.detect.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.detect.outputs.base }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v8
+        with:
+          name: pricing-plan
+          path: dist/pricing
+      - uses: actions/download-artifact@v8
+        if: needs.detect.outputs.agent == 'true'
+        continue-on-error: true
+        with:
+          pattern: pricing-result-*
+          path: dist/pricing
+      - name: Collect validated results
+        id: collect
+        run: node scripts/plan-source-updates.js collect "$PRICING_DIR"
+      - name: Verify the proposed prices
+        if: steps.collect.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          CHANGED_SOURCES: ${{ steps.detect.outputs.changed }}
-          UNAVAILABLE_SOURCES: ${{ steps.detect.outputs.unavailable }}
-          AGENT_TIMED_OUT: ${{ steps.propose.outputs.timed_out }}
+          EXPECTED_REVIEW: ${{ needs.detect.outputs.review }}
         run: |
-          git diff --quiet HEAD -- . ':(exclude)data/sources.json' ':(exclude)data/.state/page-hashes.json'
-          test -z "$(git ls-files --others --exclude-standard)"
-          if [[ "$AGENT_TIMED_OUT" != true ]]; then node scripts/build-sources.js; fi
-
-          # Retain unmerged review candidates when the agent discovers other changes.
-          REVIEW_HEAD=$(gh pr list --head chore/review-pricing-data --base main \
-            --state open --json headRefOid --jq '.[0].headRefOid // ""')
-          if [[ -n "$REVIEW_HEAD" ]]; then git fetch --no-tags origin "$REVIEW_HEAD"; fi
-          REVIEW_HEAD="$REVIEW_HEAD" node scripts/plan-source-updates.js "$PLAN"
-          if [[ "$AGENT_TIMED_OUT" == true && ! -f "$PLAN/review.json" ]]; then
-            echo '::error::OpenCode timed out without a new candidate ready for review.'
-            exit 1
-          fi
-          git restore --source=HEAD --staged --worktree -- data/sources.json src/data/sources.js data/.state/page-hashes.json
-
+          node scripts/build-sources.js
+          npm test
+          git diff --check
           latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [[ "$(git rev-parse HEAD)" != "$latest" ]]; then
-            echo '::error::Main changed during generation. Retry from the latest revision.'
+          review=$(gh pr list --head "$REVIEW_BRANCH" --base main --state open --json headRefOid --jq '.[0].headRefOid // ""')
+          if [[ "$(git rev-parse HEAD)" != "$latest" || "$review" != "$EXPECTED_REVIEW" ]]; then
+            echo '::error::Main or the pending pricing PR changed. Run again on the current base.'
             exit 1
           fi
-          if [[ -f "$PLAN/auto.json" ]]; then echo 'auto=true' >> "$GITHUB_OUTPUT"; fi
-          if [[ -f "$PLAN/review.json" ]]; then echo 'review=true' >> "$GITHUB_OUTPUT"; fi
-
-      - name: Validate the automatic update
-        id: validate_auto
-        if: steps.plan.outputs.auto == 'true'
-        run: |
-          cp "$PLAN/auto.json" data/sources.json
-          if [[ -f "$PLAN/hashes.json" ]]; then cp "$PLAN/hashes.json" data/.state/page-hashes.json; fi
-          node scripts/build-sources.js
-          node test/run-tests.js
-          node test/integration-test.js
-          node test/check-providers-test.js
-          git diff --check HEAD
-          git add data/sources.json src/data/sources.js data/.state/page-hashes.json
-          echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"
-          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - name: Open the automatic update PR
-        id: auto_pr
-        if: steps.plan.outputs.auto == 'true'
-        uses: peter-evans/create-pull-request@v8
+      - uses: peter-evans/create-pull-request@v8
+        if: steps.collect.outputs.publish == 'true'
         with:
           base: main
-          branch: chore/update-pricing-data
+          branch: ${{ env.REVIEW_BRANCH }}
           delete-branch: true
           author: 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>'
           add-paths: |
             data/sources.json
             src/data/sources.js
-            data/.state/page-hashes.json
-          title: ${{ env.TITLE }}
-          commit-message: ${{ env.TITLE }}
-          body-path: ${{ runner.temp }}/source-updates/auto.md
+          title: 'chore: update pricing data'
+          commit-message: 'chore: update pricing data'
+          body: |
+            Proposed pricing changes based on provider evidence and validated estimates.
 
-      - name: Merge the tested update if repository rules permit
-        id: merge
-        if: steps.auto_pr.outputs.pull-request-number != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ steps.auto_pr.outputs.pull-request-number }}
-          HEAD_SHA: ${{ steps.auto_pr.outputs.pull-request-head-sha }}
-          VALIDATED_TREE: ${{ steps.validate_auto.outputs.tree }}
-          BASE_SHA: ${{ steps.validate_auto.outputs.base }}
-        run: |
-          test -n "$HEAD_SHA"
-          git fetch --no-tags origin "$HEAD_SHA"
-          if [[ "$(git rev-parse "$HEAD_SHA^{tree}")" != "$VALIDATED_TREE" ||
-                "$(git rev-parse "$HEAD_SHA^")" != "$BASE_SHA" ||
-                "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" != "$BASE_SHA" ]]; then
-            echo "::error::PR #$PR no longer matches the update tested on main."
-            exit 1
-          fi
-          if merged=$(gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" \
-            -f sha="$HEAD_SHA" -f merge_method=squash -f commit_title="$TITLE" -f commit_message='' \
-            --jq 'select(.merged) | .sha') && [[ -n "$merged" ]]; then
-            echo "sha=$merged" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::GitHub did not merge PR #$PR. The validated update remains open for review."
-          fi
-
-      - name: Validate the review update on the current base
-        if: steps.plan.outputs.review == 'true'
-        env:
-          MERGED_SHA: ${{ steps.merge.outputs.sha }}
-        run: |
-          git restore --source=HEAD --staged --worktree -- data/sources.json src/data/sources.js data/.state/page-hashes.json
-          git fetch --no-tags origin main
-          expected=${MERGED_SHA:-$(git rev-parse HEAD)}
-          if [[ "$(git rev-parse FETCH_HEAD)" != "$expected" ]]; then
-            echo '::error::Main changed during publication. Retry from the latest revision.'
-            exit 1
-          fi
-          git merge --ff-only FETCH_HEAD
-          if [[ -n "$MERGED_SHA" ]]; then
-            cp "$PLAN/combined.json" data/sources.json
-          else
-            cp "$PLAN/review.json" data/sources.json
-          fi
-          node scripts/build-sources.js
-          node test/run-tests.js
-          node test/integration-test.js
-          node test/check-providers-test.js
-          node scripts/check-patterns.js --names-file "$PLAN/aa-model-names.json" || echo '::warning::AA model audit did not complete.'
-          git diff --check HEAD
-
-      - name: Open or refresh the review PR
-        if: steps.plan.outputs.review == 'true'
-        uses: peter-evans/create-pull-request@v8
+            See the [workflow summary](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for source-level verification and unresolved inputs.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
         with:
-          base: main
-          branch: chore/review-pricing-data
-          delete-branch: true
-          labels: needs-review
-          author: 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>'
-          add-paths: |
-            data/sources.json
-            src/data/sources.js
-          title: ${{ env.TITLE }}
-          commit-message: ${{ env.TITLE }}
-          body-path: ${{ runner.temp }}/source-updates/review.md
-
-      - name: Record provider hashes when no automatic data update is needed
-        if: steps.plan.outputs.auto != 'true'
+          name: pricing-checkpoints
+          path: dist/pricing/checkpoints.json
+          retention-days: 30
+      - name: Report incomplete agent tasks
+        if: steps.collect.outputs.failed != '' && steps.collect.outputs.failed != '0'
         env:
-          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ steps.collect.outputs.failed }}
         run: |
-          if [[ ! -f "$PLAN/hashes.json" ]]; then exit 0; fi
-          cp "$PLAN/hashes.json" data/.state/page-hashes.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/.state/page-hashes.json
-          git commit -m 'chore: refresh provider page hashes'
-          gh auth setup-git
-          git push origin HEAD:refs/heads/main
+          echo "::error::$FAILED pricing task(s) did not return a verified result. See the run summary."
+          exit 1

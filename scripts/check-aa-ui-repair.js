@@ -1,5 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const crypto = require('node:crypto');
 require('../src/content/extract.js');
 const { readFlightRecords } = globalThis.RepriceAA.extract;
 const pixelTolerance = 2;
@@ -161,7 +163,13 @@ function writeTriage(before, output, targetFile) {
 }
 
 function nativeIdentity(chart) {
-  return chart.anchor && JSON.stringify([chart.chart.split(' | ', 1)[0], chart.kind, chart.anchor, chart.title, chart.axes]);
+  return chart.anchor && JSON.stringify([chartRoute(chart.chart), chart.kind, chart.anchor, chart.title, chart.axes]);
+}
+
+function chartRoute(chart) {
+  const route = chart.split(' | ', 1)[0];
+  if (!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/i.test(route)) throw new Error('Invalid AA chart route: ' + route);
+  return route;
 }
 
 function uniqueNativeCharts(charts) {
@@ -188,14 +196,16 @@ function verify(before, afterDir, targetFile) {
     throw new Error('The after-scan could not inspect all discovered pages and charts.');
   }
 
-  // A chart the retry could not inspect can still have a known state from the first scan.
-  let baselineCharts = retry.charts;
-  if (retry.charts.some(chart => chart.status === 'site-unavailable')) {
-    const initialById = new Map(readJson(before, 'initial/report.json').charts
-      .filter(chart => ['pass', 'regression'].includes(chart.status)).map(chart => [chart.chart, chart]));
-    baselineCharts = retry.charts.map(chart => chart.status === 'site-unavailable'
-      ? initialById.get(chart.chart) || chart : chart);
+  const baseline = new Map(readJson(before, 'initial/report.json').charts.map(chart => [chart.chart, chart]));
+  for (const chart of retry.charts) {
+    if (chart.status !== 'site-unavailable' || !baseline.has(chart.chart)) baseline.set(chart.chart, chart);
   }
+  const scope = after.scope && new Set(after.scope);
+  if (scope && (selected.some(chart => !scope.has(chartRoute(chart.chart))) ||
+      after.pages.length !== scope.size || after.pages.some(page => !scope.has(page.route)))) {
+    throw new Error('The after-scan did not cover all selected routes.');
+  }
+  const baselineCharts = [...baseline.values()].filter(chart => !scope || scope.has(chartRoute(chart.chart)));
 
   const afterById = new Map(after.charts.map(chart => [chart.chart, chart]));
   const beforeById = new Map(baselineCharts.map(chart => [chart.chart, chart]));
@@ -243,6 +253,24 @@ function verify(before, afterDir, targetFile) {
   return { fixed: selected.length, remaining: remaining.length };
 }
 
+function fingerprint(target) {
+  const hash = crypto.createHash('sha256');
+  for (const file of ['src/content/extract.js', 'src/content/chart-integration.js']) hash.update(fs.readFileSync(file));
+  const charts = target.evidence.map(({ chart, anchor, stage, mapping }) => [
+    chart, anchor, stage, mapping.recordPath.at(-1), mapping.idField, mapping.costField, mapping.scoreField, mapping.scoreScale
+  ]).sort();
+  return hash.update(JSON.stringify(charts)).digest('hex');
+}
+
+function needsFullVerification() {
+  const file = 'src/content/chart-integration.js';
+  if (execFileSync('git', ['diff', '--name-only', 'HEAD', '--', 'src/content/extract.js'], { encoding: 'utf8' }).trim()) return true;
+  const stripRegistrations = text => text.replace(/^  var (?:TASK_CHARTS|RELEASE_ANCHORS) = [\s\S]*?^  [}\]];$/gm, '')
+    .replace(/\r\n/g, '\n');
+  return stripRegistrations(fs.readFileSync(file, 'utf8')) !==
+    stripRegistrations(execFileSync('git', ['show', 'HEAD:' + file], { encoding: 'utf8' }));
+}
+
 if (require.main === module) {
   const [, , mode, before, output, targetFile] = process.argv;
   try {
@@ -251,7 +279,11 @@ if (require.main === module) {
       console.log(selected ? 'true' : 'false');
     } else if (mode === 'verify') {
       const { fixed, remaining } = verify(before, output, targetFile);
-      console.log(`Verified the selected repair on ${fixed} chart(s). Existing unresolved regressions: ${remaining}.`);
+      console.log(`Verified the selected repair on ${fixed} chart(s). Unresolved regressions in the verified scope: ${remaining}.`);
+    } else if (mode === 'fingerprint') {
+      console.log(fingerprint(JSON.parse(fs.readFileSync(before, 'utf8'))));
+    } else if (mode === 'needs-full') {
+      console.log(needsFullVerification());
     } else throw new Error('Expected the triage or verify command.');
   } catch (err) {
     console.error(err.message);
@@ -259,4 +291,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { writeTriage, verify, nativeGeometry, matchesPoint };
+module.exports = { writeTriage, verify, nativeGeometry, matchesPoint, chartRoute };
