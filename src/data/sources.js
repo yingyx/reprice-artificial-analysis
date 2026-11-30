@@ -487,7 +487,7 @@
           "match": "gpt-6 sol",
           "rule": {
             "type": "multiplier",
-            "value": 0.034736
+            "value": 0.034737
           }
         },
         {
@@ -498,9 +498,9 @@
           }
         }
       ],
-      "asOf": "2026-11-29",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - small revisions since the 2026-11-07 review plus two new rows). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 200 column, $200/month; displayed average-month API-equivalent USD: gpt-6.1 sol $4,168, gpt-6.1 terra $4,168, gpt-6.2 sol $5,794, gpt-6.2 astra $5,794, gpt-6 sol $5,757.63, gpt-6 astra $5,794, gpt-5.6 sol $8,146.19. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.047985, 0.047985, 0.034518, 0.034518, 0.034736, 0.034518, 0.024551 (vs 0.047977, 0.047977, -, 0.034728, 0.03452, 0.02455 last review; the tiny deltas come from the revised displayed monthlies $4,168 / $5,794 / $5,757.63 / $8,146.19). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 200/5794 = 0.034518, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 200/5794 = 0.034518, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 200 GPT-6.2 rows are \"原记录倍率更新\" and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna uses a proxy based on the same tier’s GPT-6.1 Sol allowance, the Plus local message range and Standard API price ratios. The relative Plus message capacity is extrapolated to this Pro tier. Other unlisted variants and speed-specific estimates are not inferred. The rule records the calculation inputs, and data/estimates.json lists the evidence URLs.",
-      "publishedAt": "2026-11-29T00:00:00.000Z",
+      "asOf": "2026-11-30",
+      "notes": "2026-11-30 verify (https://modeldial.com/en/subscriptions, Pro $200/month, Standard speed): GPT-6 Sol allowance 5757.63 USD/month -> 200/5757.63 = 0.03473651 -> 0.034737 (preset had truncated 0.034736); all other per-model multipliers match evidence (GPT-6.1 Sol/Terra 4168, GPT-6.2 Sol/Astra and GPT-6 Astra 5794, GPT-5.6 Sol 8146.19 USD/month). GPT-6 Luna absent from table; managed proxy overlay (3907.5 USD/month) preserved unchanged.",
+      "publishedAt": "2026-11-30T07:50:39.714Z",
       "builtin": true
     },
     {
@@ -1696,13 +1696,20 @@
           "match": "gemini 3.8 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.038442
+            "value": 0.043934
+          }
+        },
+        {
+          "match": "gemini 4 neon",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.04388
           }
         }
       ],
-      "asOf": "2026-11-29",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; Google column \"AI Pro · Antigravity\". USD 19.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $15/week, Gemini 3.8 Flash $120/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two model estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances. Google coverage and rates were checked 2026-11-29. Hydrogen and the Ultra Carbon tiers use ModelDial monthly token projections valued at the global Standard cache-read rate. Google AI Pro includes Carbon, but ModelDial has no comparable quota sample for that tier. Inputs and links are in data/estimates.json.",
-      "publishedAt": "2026-11-29T00:00:00.000Z",
+      "asOf": "2026-11-30",
+      "notes": "2026-11-30 verify vs https://modeldial.com/en/subscriptions (tier fee $19.99/month): Gemini 3.8 Flash 0.038442→0.043934 (19.99÷455 USD/month API-equivalent); added Gemini 4 Neon 0.04388 (19.99÷455.56). Gemini 4 Argon 0.307538 (19.99÷65) unchanged; Gemini 4 Hydrogen proxy 0.159792 preserved (1668M tokens/month × 0.075 USD/million = 125.10 USD/month, rate from https://antigravity.google/docs/models). Caveats: Carbon has 'No sample' and Sonnet/Opus 5.5 have no published USD allowance → unknown, default 0.307538 applies; Hydrogen is proxy-estimated, not a published allowance.",
+      "publishedAt": "2026-11-30T07:50:39.714Z",
       "builtin": true
     },
     {
@@ -1710,10 +1717,10 @@
       "name": "Google AI Ultra 5×",
       "kind": "subscription",
       "monthlyFee": 99.99,
-      "manualRatio": 0.114799,
+      "manualRatio": 0.114956,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.114799
+        "value": 0.114956
       },
       "rules": {},
       "nameIncludes": [
@@ -1749,7 +1756,7 @@
           "match": "gemini 4 argon",
           "rule": {
             "type": "multiplier",
-            "value": 0.114799
+            "value": 0.114956
           }
         },
         {
@@ -1758,10 +1765,17 @@
             "type": "multiplier",
             "value": 0.038458
           }
+        },
+        {
+          "match": "gemini 4 neon",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.03841
+          }
         }
       ],
-      "asOf": "2026-11-29",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-15 (review date, not a new measurement date; page re-fetched on this date; the Gemini 4 Argon weekly estimate moved $200 -> $201 since the 2026-11-07 review, measurement id google-ultra-5x-argon-20261113, so its pattern recomputes 99.99/871 = 0.114799; Gemini 3.8 Flash is unchanged at $600/week -> 99.99/2600 = 0.038458). Source: https://modeldial.com/subscriptions ; Google column \"AI Ultra 5×\". USD 99.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $201/week, Gemini 3.8 Flash $600/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; monthly equivalent = weekly × 52 ÷ 12 (Argon $871, Flash $2,600); displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two priced estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. New rows since the 2026-11-07 review - Gemini 4 Hydrogen, Gemini 4 Carbon (measurement ids google-*-hydrogen/carbon-20261113) and Claude Sonnet 5.5 / Claude Opus 5.5 (included-google-antigravity-*) - publish token counts and per-$1 token rates but no API-equivalent USD, so they get NO patterns and stay at AA list price; no allowance is inferred for other Gemini versions. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances. Google coverage and rates were checked 2026-11-29. Hydrogen and the Ultra Carbon tiers use ModelDial monthly token projections valued at the global Standard cache-read rate. Google AI Pro includes Carbon, but ModelDial has no comparable quota sample for that tier. Inputs and links are in data/estimates.json.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Google tier AI Ultra 5×. Monthly fee $99.99. Per-model API-equivalent USD per month: Gemini 3.8 Flash $2600, Gemini 4 Neon $2603.2, Gemini 4 Argon $869.81. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas. Hydrogen and Carbon proxy inputs are described in data/estimates.json.",
       "promos": [
         {
           "match": "gemini 4 carbon",
@@ -1781,7 +1795,7 @@
           "reason": "Public global Standard cache-read rate in effect through 2026-11-30"
         }
       ],
-      "publishedAt": "2026-11-29T00:00:00.000Z",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -1789,10 +1803,10 @@
       "name": "Google AI Ultra 20×",
       "kind": "subscription",
       "monthlyFee": 199.99,
-      "manualRatio": 0.057474,
+      "manualRatio": 0.057481,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.057474
+        "value": 0.057481
       },
       "rules": {},
       "nameIncludes": [
@@ -1828,19 +1842,26 @@
           "match": "gemini 4 argon",
           "rule": {
             "type": "multiplier",
-            "value": 0.057474
+            "value": 0.057481
           }
         },
         {
           "match": "gemini 3.8 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.019238
+            "value": 0.01923
+          }
+        },
+        {
+          "match": "gemini 4 neon",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.019206
           }
         }
       ],
-      "asOf": "2026-11-29",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-15 (review date, not a new measurement date; page re-fetched on this date; the Gemini 4 Argon weekly estimate moved $800 -> $803 since the 2026-11-07 review, measurement id google-ultra-20x-argon-20261113, so its pattern recomputes 199.99/3479.67 = 0.057474; Gemini 3.8 Flash is unchanged at $2399/week -> 199.99/10395.67 = 0.019238). Source: https://modeldial.com/subscriptions ; Google column \"AI Ultra 20×\". USD 199.99/month. Displayed approximate API-equivalent USD: Gemini 4 Argon $803/week, Gemini 3.8 Flash $2399/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; monthly equivalent = weekly × 52 ÷ 12 (Argon $3,479.67, Flash $10,395.67); displayed USD values are used without inferring additional precision from token counts. Antigravity estimates, not general Gemini app allowances. Pro Argon has an independent weekly quota; Ultra shares a pool. The two priced estimates are alternatives and must not be added. Published per-week API-equivalent estimates are converted by 52/12; no extra 5x/20x tier multiplier is applied. New rows since the 2026-11-07 review - Gemini 4 Hydrogen, Gemini 4 Carbon (measurement ids google-*-hydrogen/carbon-20261113) and Claude Sonnet 5.5 / Claude Opus 5.5 (included-google-antigravity-*) - publish token counts and per-$1 token rates but no API-equivalent USD, so they get NO patterns and stay at AA list price; no allowance is inferred for other Gemini versions. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances. Google coverage and rates were checked 2026-11-29. Hydrogen and the Ultra Carbon tiers use ModelDial monthly token projections valued at the global Standard cache-read rate. Google AI Pro includes Carbon, but ModelDial has no comparable quota sample for that tier. Inputs and links are in data/estimates.json.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Google tier AI Ultra 20×. Monthly fee $199.99. Per-model API-equivalent USD per month: Gemini 3.8 Flash $10400, Gemini 4 Neon $10412.79, Gemini 4 Argon $3479.24. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas. Hydrogen and Carbon proxy inputs are described in data/estimates.json.",
       "promos": [
         {
           "match": "gemini 4 carbon",
@@ -1860,18 +1881,18 @@
           "reason": "Public global Standard cache-read rate in effect through 2026-11-30"
         }
       ],
-      "publishedAt": "2026-11-29T00:00:00.000Z",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
       "id": "kimi-plus",
       "name": "Kimi Plus",
       "kind": "subscription",
-      "monthlyFee": 14.746846,
-      "manualRatio": 0.199282,
+      "monthlyFee": 14.75,
+      "manualRatio": 0.197987,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.199282
+        "value": 0.197987
       },
       "rules": {},
       "nameIncludes": [
@@ -1891,37 +1912,38 @@
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.199282
+            "value": 0.197987
           }
         },
         {
           "match": "kimi k3 256k",
           "rule": {
             "type": "multiplier",
-            "value": 0.061445
+            "value": 0.061558
           }
         },
         {
           "match": "kimi k3",
           "rule": {
             "type": "multiplier",
-            "value": 0.12289
+            "value": 0.123122
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; Kimi column \"Plus\". CNY 99/month; USD monthlyFee 14.746846 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: Kimi K3.1 Pro $74/month, Kimi K3 $120/month, Kimi K3-256K $240/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Current domestic Plus/Pro/Max/Ultra columns, not the legacy Allegretto tier. Published values are shared monthly-pool ceilings despite the weekly page tab; do not multiply by 52/12. Five-hour limits also apply. Plus excludes K3.1 Pro Highspeed; Pro and above use its own published row. K3-256K and K3.1 Pro Highspeed are not on AA yet; their explicit patterns are retained for future listings. The unlisted K3 Highspeed variant is excluded before the K3 pattern (currently zero AA hits). The legacy kimi-allegretto preset stays paused. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "2026-11-30 verify via https://modeldial.com/en/subscriptions Kimi Plus: CNY 99/mo = $14.75 (shared monthly pool); monthly API-equivalent K3.1 Pro $74.5 (0.197987), K3 $119.8 (0.123122), K3-256K $239.61 (0.061558). K3.1 Pro Highspeed marked Not included; k3 highspeed exclusion kept so the k3 rule cannot catch it.",
+      "publishedAt": "2026-11-30T08:31:22.433Z",
       "builtin": true
     },
     {
       "id": "kimi-pro",
       "name": "Kimi Pro",
       "kind": "subscription",
-      "monthlyFee": 29.64265,
-      "manualRatio": 0.201651,
+      "monthlyFee": 29.64,
+      "manualRatio": 0.201236,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.201651
+        "value": 0.201236
       },
       "rules": {},
       "nameIncludes": [
@@ -1929,7 +1951,7 @@
           "match": "kimi k3.1 pro highspeed",
           "rule": {
             "type": "multiplier",
-            "value": 0.274469
+            "value": 0.273659
           }
         },
         {
@@ -1942,26 +1964,27 @@
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.201651
+            "value": 0.201236
           }
         },
         {
           "match": "kimi k3 256k",
           "rule": {
             "type": "multiplier",
-            "value": 0.062537
+            "value": 0.062567
           }
         },
         {
           "match": "kimi k3",
           "rule": {
             "type": "multiplier",
-            "value": 0.125074
+            "value": 0.125132
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; Kimi column \"Pro\". CNY 199/month; USD monthlyFee 29.64265 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: Kimi K3.1 Pro $147/month, Kimi K3.1 Pro Highspeed $108/month, Kimi K3 $237/month, Kimi K3-256K $474/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Current domestic Plus/Pro/Max/Ultra columns, not the legacy Allegretto tier. Published values are shared monthly-pool ceilings despite the weekly page tab; do not multiply by 52/12. Five-hour limits also apply. Plus excludes K3.1 Pro Highspeed; Pro and above use its own published row. K3-256K and K3.1 Pro Highspeed are not on AA yet; their explicit patterns are retained for future listings. The unlisted K3 Highspeed variant is excluded before the K3 pattern (currently zero AA hits). The legacy kimi-allegretto preset stays paused. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "2026-11-30 verify vs https://modeldial.com/en/subscriptions (Kimi/Pro column): fee USD 29.64/month as displayed (page states CNY 199/month equivalent; no explicit USD/CNY rate in text). Shared MONTHLY pool used as published, no 52/12. Per-model monthly API-equivalent USD allowances: K3.1 Pro 147.29, K3 236.87, K3-256K 473.73, K3.1 Pro Highspeed 108.31; multipliers = fee/allowance (default K3.1 Pro 0.201236). Prior preset assumed allowances 147/237/474/108 at fee 29.64265. Source methodology note: Kimi plan data updated Oct 27, 2026; K3.1 Pro Highspeed is Pro-and-above only (excluded from Plus), kept covered here. No promos observed.",
+      "publishedAt": "2026-11-30T07:50:39.714Z",
       "builtin": true
     },
     {
@@ -1969,10 +1992,10 @@
       "name": "Kimi Max",
       "kind": "subscription",
       "monthlyFee": 104.121669,
-      "manualRatio": 0.19985,
+      "manualRatio": 0.199662,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.19985
+        "value": 0.199662
       },
       "rules": {},
       "nameIncludes": [
@@ -1980,7 +2003,7 @@
           "match": "kimi k3.1 pro highspeed",
           "rule": {
             "type": "multiplier",
-            "value": 0.271858
+            "value": 0.271525
           }
         },
         {
@@ -1993,26 +2016,27 @@
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.19985
+            "value": 0.199662
           }
         },
         {
           "match": "kimi k3 256k",
           "rule": {
             "type": "multiplier",
-            "value": 0.062088
+            "value": 0.062079
           }
         },
         {
           "match": "kimi k3",
           "rule": {
             "type": "multiplier",
-            "value": 0.124102
+            "value": 0.124158
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; Kimi column \"Max\". CNY 699/month; USD monthlyFee 104.121669 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: Kimi K3.1 Pro $521/month, Kimi K3.1 Pro Highspeed $383/month, Kimi K3 $839/month, Kimi K3-256K $1677/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Current domestic Plus/Pro/Max/Ultra columns, not the legacy Allegretto tier. Published values are shared monthly-pool ceilings despite the weekly page tab; do not multiply by 52/12. Five-hour limits also apply. Plus excludes K3.1 Pro Highspeed; Pro and above use its own published row. K3-256K and K3.1 Pro Highspeed are not on AA yet; their explicit patterns are retained for future listings. The unlisted K3 Highspeed variant is excluded before the K3 pattern (currently zero AA hits). The legacy kimi-allegretto preset stays paused. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Kimi tier Max. Monthly fee $104.121669. Per-model API-equivalent USD per month: K3-256K $1677.24, K3 $838.62, K3.1 Pro $521.49, K3.1 Pro Highspeed $383.47. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -2020,10 +2044,10 @@
       "name": "Kimi Ultra",
       "kind": "subscription",
       "monthlyFee": 208.392296,
-      "manualRatio": 0.199801,
+      "manualRatio": 0.199805,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.199801
+        "value": 0.199805
       },
       "rules": {},
       "nameIncludes": [
@@ -2031,7 +2055,7 @@
           "match": "kimi k3.1 pro highspeed",
           "rule": {
             "type": "multiplier",
-            "value": 0.271698
+            "value": 0.271719
           }
         },
         {
@@ -2044,26 +2068,27 @@
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.199801
+            "value": 0.199805
           }
         },
         {
           "match": "kimi k3 256k",
           "rule": {
             "type": "multiplier",
-            "value": 0.062132
+            "value": 0.062124
           }
         },
         {
           "match": "kimi k3",
           "rule": {
             "type": "multiplier",
-            "value": 0.124265
+            "value": 0.124247
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; Kimi column \"Ultra\". CNY 1399/month; USD monthlyFee 208.392296 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: Kimi K3.1 Pro $1043/month, Kimi K3.1 Pro Highspeed $767/month, Kimi K3 $1677/month, Kimi K3-256K $3354/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Current domestic Plus/Pro/Max/Ultra columns, not the legacy Allegretto tier. Published values are shared monthly-pool ceilings despite the weekly page tab; do not multiply by 52/12. Five-hour limits also apply. Plus excludes K3.1 Pro Highspeed; Pro and above use its own published row. K3-256K and K3.1 Pro Highspeed are not on AA yet; their explicit patterns are retained for future listings. The unlisted K3 Highspeed variant is excluded before the K3 pattern (currently zero AA hits). The legacy kimi-allegretto preset stays paused. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Kimi tier Ultra. Monthly fee $208.392296. Per-model API-equivalent USD per month: K3-256K $3354.48, K3 $1677.24, K3.1 Pro $1042.98, K3.1 Pro Highspeed $766.94. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -2088,19 +2113,20 @@
           "match": "mimo v2.6 pro",
           "rule": {
             "type": "multiplier",
-            "value": 1
+            "value": 1.010101
           }
         },
         {
           "match": "mimo v2.6 flash",
           "rule": {
             "type": "multiplier",
-            "value": 1
+            "value": 1.045296
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiMo column \"国际 · Lite\". USD 6/month. Displayed approximate API-equivalent USD: MiMo V2.6 Flash $6/month, MiMo V2.6 Pro $6/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. These are shared monthly-pool ceilings with no independent weekly cap, despite the weekly page tab. Do not multiply by 52/12. Summary uses V2.6 Pro. Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "Verified 2026-11-30 against https://modeldial.com/en/subscriptions (Intl · Lite, $6/month): MiMo V2.6 Flash monthly allowance 5.74 USD → multiplier 1.045296; MiMo V2.6 Pro 5.94 USD → multiplier 1.010101 (both were 1). Shared monthly pool used as published, no 52/12. Ultraspeed stays excluded (outside tier); fee, manualRatio, defaultRule unchanged.",
+      "publishedAt": "2026-11-30T07:50:39.714Z",
       "builtin": true
     },
     {
@@ -2125,19 +2151,20 @@
           "match": "mimo v2.6 pro",
           "rule": {
             "type": "multiplier",
-            "value": 1
+            "value": 1.003764
           }
         },
         {
           "match": "mimo v2.6 flash",
           "rule": {
             "type": "multiplier",
-            "value": 1.066667
+            "value": 1.038961
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiMo column \"国际 · Standard\". USD 16/month. Displayed approximate API-equivalent USD: MiMo V2.6 Flash $15/month, MiMo V2.6 Pro $16/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. These are shared monthly-pool ceilings with no independent weekly cap, despite the weekly page tab. Do not multiply by 52/12. Summary uses V2.6 Pro. Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "2026-11-30 verify vs https://modeldial.com/en/subscriptions (MiMo Intl · Standard, USD 16/month, shared MONTHLY pool used as published, no 52/12). Multipliers = fee/allowance: MiMo V2.6 Flash 16/15.4 USD = 1.038961 (was 1.066667), MiMo V2.6 Pro 16/15.94 USD = 1.003764 (was 1). ultraspeed exclude kept ahead of the broader pro rule; no promos confirmed.",
+      "publishedAt": "2026-11-30T07:50:39.714Z",
       "builtin": true
     },
     {
@@ -2145,10 +2172,10 @@
       "name": "MiMo International Pro",
       "kind": "subscription",
       "monthlyFee": 50,
-      "manualRatio": 0.909091,
+      "manualRatio": 0.9081,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.909091
+        "value": 0.9081
       },
       "rules": {},
       "nameIncludes": [
@@ -2162,19 +2189,20 @@
           "match": "mimo v2.6 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.909091
+            "value": 0.9081
           }
         },
         {
           "match": "mimo v2.6 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.943396
+            "value": 0.93985
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiMo column \"国际 · Pro\". USD 50/month. Displayed approximate API-equivalent USD: MiMo V2.6 Flash $53/month, MiMo V2.6 Pro $55/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. These are shared monthly-pool ceilings with no independent weekly cap, despite the weekly page tab. Do not multiply by 52/12. Summary uses V2.6 Pro. Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiMo tier Intl · Pro. Monthly fee $50. Per-model API-equivalent USD per month: MiMo V2.6 Flash $53.2, MiMo V2.6 Pro $55.06. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -2182,10 +2210,10 @@
       "name": "MiMo International Max",
       "kind": "subscription",
       "monthlyFee": 100,
-      "manualRatio": 0.840336,
+      "manualRatio": 0.841609,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.840336
+        "value": 0.841609
       },
       "rules": {},
       "nameIncludes": [
@@ -2199,19 +2227,20 @@
           "match": "mimo v2.6 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.840336
+            "value": 0.841609
           }
         },
         {
           "match": "mimo v2.6 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.869565
+            "value": 0.87108
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiMo column \"国际 · Max\". USD 100/month. Displayed approximate API-equivalent USD: MiMo V2.6 Flash $115/month, MiMo V2.6 Pro $119/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. These are shared monthly-pool ceilings with no independent weekly cap, despite the weekly page tab. Do not multiply by 52/12. Summary uses V2.6 Pro. Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "2026-11-30 verify vs https://modeldial.com/en/subscriptions (Intl · Max, MiMo table): fee USD 100/month, shared MONTHLY pool (page tab may read weekly — do not apply 52/12). Observed API-equivalent allowances: MiMo V2.6 Flash 114.8 USD/mo (8952 MTok) → 100/114.8 = 0.87108; MiMo V2.6 Pro 118.82 USD/mo (3385 MTok) → 100/118.82 = 0.841609. Updated from 0.869565/0.840336 (prior allowances 115.0/119.0 USD/mo); manualRatio and defaultRule follow Pro. 'mimo v2.6 pro ultraspeed' stays explicitly excluded.",
+      "publishedAt": "2026-11-30T08:31:22.433Z",
       "builtin": true
     },
     {
@@ -2219,10 +2248,10 @@
       "name": "MiMo China Lite",
       "kind": "subscription",
       "monthlyFee": 5.809364,
-      "manualRatio": 0.968227,
+      "manualRatio": 0.950796,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.968227
+        "value": 0.950796
       },
       "rules": {},
       "nameIncludes": [
@@ -2236,19 +2265,20 @@
           "match": "mimo v2.6 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.968227
+            "value": 0.950796
           }
         },
         {
           "match": "mimo v2.6 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.968227
+            "value": 0.950796
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiMo column \"国内 · Lite\". CNY 39/month; USD monthlyFee 5.809364 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: MiMo V2.6 Flash $6/month, MiMo V2.6 Pro $6/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. These are shared monthly-pool ceilings with no independent weekly cap, despite the weekly page tab. Do not multiply by 52/12. Summary uses V2.6 Pro. Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiMo tier CN · Lite. Monthly fee $5.809364. Per-model API-equivalent USD per month: MiMo V2.6 Flash $6.11, MiMo V2.6 Pro $6.11. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -2256,10 +2286,10 @@
       "name": "MiMo China Standard",
       "kind": "subscription",
       "monthlyFee": 14.746846,
-      "manualRatio": 0.921678,
+      "manualRatio": 0.899747,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.921678
+        "value": 0.899747
       },
       "rules": {},
       "nameIncludes": [
@@ -2273,19 +2303,20 @@
           "match": "mimo v2.6 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.921678
+            "value": 0.899747
           }
         },
         {
           "match": "mimo v2.6 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.921678
+            "value": 0.899747
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiMo column \"国内 · Standard\". CNY 99/month; USD monthlyFee 14.746846 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: MiMo V2.6 Flash $16/month, MiMo V2.6 Pro $16/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. These are shared monthly-pool ceilings with no independent weekly cap, despite the weekly page tab. Do not multiply by 52/12. Summary uses V2.6 Pro. Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiMo tier CN · Standard. Monthly fee $14.746846. Per-model API-equivalent USD per month: MiMo V2.6 Flash $16.39, MiMo V2.6 Pro $16.39. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -2293,10 +2324,10 @@
       "name": "MiMo China Pro",
       "kind": "subscription",
       "monthlyFee": 49.007195,
-      "manualRatio": 0.859775,
+      "manualRatio": 0.865852,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.859775
+        "value": 0.865852
       },
       "rules": {},
       "nameIncludes": [
@@ -2310,19 +2341,20 @@
           "match": "mimo v2.6 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.859775
+            "value": 0.865852
           }
         },
         {
           "match": "mimo v2.6 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.859775
+            "value": 0.865852
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiMo column \"国内 · Pro\". CNY 329/month; USD monthlyFee 49.007195 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: MiMo V2.6 Flash $57/month, MiMo V2.6 Pro $57/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. These are shared monthly-pool ceilings with no independent weekly cap, despite the weekly page tab. Do not multiply by 52/12. Summary uses V2.6 Pro. Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate, verified 2026-11-30 (re-fetch; the 2026-11-07 review recorded $57, the page now shows $56.6). Source: https://modeldial.com/en/subscriptions ; MiMo column \"CN · Pro\". CNY 329/month; USD monthlyFee 49.007195 uses the page's stated USD1 = CNY6.7133 (page displays $49.01). Shared MONTHLY API-equivalent pool: V2.6 Flash $56.6/month (4,148M tokens), V2.6 Pro $56.6/month (1,569M tokens) — monthly despite any weekly tab; do not multiply by 52/12; shared allowances are not additive. Multiplier = monthlyFee / allowance = 0.865852 for both models (displayed USD used as published, no extra precision inferred). Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "publishedAt": "2026-11-30T06:56:50.211Z",
       "builtin": true
     },
     {
@@ -2330,10 +2362,10 @@
       "name": "MiMo China Max",
       "kind": "subscription",
       "monthlyFee": 98.163347,
-      "manualRatio": 0.804618,
+      "manualRatio": 0.80363,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.804618
+        "value": 0.80363
       },
       "rules": {},
       "nameIncludes": [
@@ -2347,19 +2379,20 @@
           "match": "mimo v2.6 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.804618
+            "value": 0.80363
           }
         },
         {
           "match": "mimo v2.6 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.804618
+            "value": 0.80363
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiMo column \"国内 · Max\". CNY 659/month; USD monthlyFee 98.163347 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: MiMo V2.6 Flash $122/month, MiMo V2.6 Pro $122/month. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international columns have separate fees and API-equivalent estimates; do not transfer values between regions. These are shared monthly-pool ceilings with no independent weekly cap, despite the weekly page tab. Do not multiply by 52/12. Summary uses V2.6 Pro. Ratios above 1 are retained when the published estimate makes subscription use more expensive than API usage. UltraSpeed has no published allowance and is excluded; this guard is intentionally zero-hit while AA lacks the variant. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiMo tier CN · Max. Monthly fee $98.163347. Per-model API-equivalent USD per month: MiMo V2.6 Flash $122.15, MiMo V2.6 Pro $122.15. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -2367,10 +2400,10 @@
       "name": "MiniMax International Go",
       "kind": "subscription",
       "monthlyFee": 22,
-      "manualRatio": 0.145055,
+      "manualRatio": 0.143444,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.145055
+        "value": 0.143444
       },
       "rules": {},
       "nameIncludes": [
@@ -2384,12 +2417,13 @@
           "match": "minimax m3.1 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.145055
+            "value": 0.143444
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiniMax column \"国际 · Go\". USD 22/month. Displayed approximate API-equivalent USD: MiniMax M3.1 Flash $35/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international Go/Explore/Build columns are distinct; do not scale one region from another. Published per-week API-equivalent estimates are converted by 52/12. Five-hour limits can constrain realized use. The Preview variant has no published plan allowance and is excluded; this guard is intentionally zero-hit while AA lacks that variant. No allowance is inferred for MiniMax M3 or earlier models. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "Verified 2026-11-30 against https://modeldial.com/en/subscriptions (MiniMax table, tier 'Intl · Go'): fee USD 22/month; MiniMax M3.1 Flash usable allowance USD 153.37/month (period=month, no 52/12 conversion). Multiplier 22/153.37 = 0.143444, replacing 0.145055 (implies prior allowance USD 151.67/month), a ~1.1% material change. Exclusion of 'minimax m3.1 flash preview' retained since it is unpriced (unknown, not covered). No promotions in evidence; shared monthly pool left as published.",
+      "publishedAt": "2026-11-30T07:50:39.714Z",
       "builtin": true
     },
     {
@@ -2397,10 +2431,10 @@
       "name": "MiniMax International Explore",
       "kind": "subscription",
       "monthlyFee": 55,
-      "manualRatio": 0.119739,
+      "manualRatio": 0.119537,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.119739
+        "value": 0.119537
       },
       "rules": {},
       "nameIncludes": [
@@ -2414,12 +2448,13 @@
           "match": "minimax m3.1 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.119739
+            "value": 0.119537
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiniMax column \"国际 · Explore\". USD 55/month. Displayed approximate API-equivalent USD: MiniMax M3.1 Flash $106/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international Go/Explore/Build columns are distinct; do not scale one region from another. Published per-week API-equivalent estimates are converted by 52/12. Five-hour limits can constrain realized use. The Preview variant has no published plan allowance and is excluded; this guard is intentionally zero-hit while AA lacks that variant. No allowance is inferred for MiniMax M3 or earlier models. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate, verified 2026-11-30 (page re-fetched; source methodology date 2026-11-25). Source: https://modeldial.com/en/subscriptions ; MiniMax column \"国际 · Explore\". Observed USD 55/month; MiniMax M3.1 Flash average-month API-equivalent USD 460.11 (≈203.61×100M tokens/month). Ratio = 55 / 460.11 = 0.119537 (six decimals) from the published monthly value; page average month = weekly × 52/12, so the prior 0.119739 derived from a rounded $106/week (≈$459.33) is superseded. Displayed USD values are approximate; no extra precision inferred from token counts. Domestic and international Go/Explore/Build columns are distinct; do not scale one region from another. The Preview variant has no published plan allowance and stays excluded (zero-hit guard while AA lacks that variant). No allowance is inferred for MiniMax M3 or earlier models. Full usable quota assumed; shared model allowances cannot be added. Five-hour limits, workload and caching affect realized value; these are not official USD balances.",
+      "publishedAt": "2026-11-30T06:56:50.211Z",
       "builtin": true
     },
     {
@@ -2427,10 +2462,10 @@
       "name": "MiniMax International Build",
       "kind": "subscription",
       "monthlyFee": 132,
-      "manualRatio": 0.114949,
+      "manualRatio": 0.114757,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.114949
+        "value": 0.114757
       },
       "rules": {},
       "nameIncludes": [
@@ -2444,12 +2479,13 @@
           "match": "minimax m3.1 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.114949
+            "value": 0.114757
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiniMax column \"国际 · Build\". USD 132/month. Displayed approximate API-equivalent USD: MiniMax M3.1 Flash $265/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international Go/Explore/Build columns are distinct; do not scale one region from another. Published per-week API-equivalent estimates are converted by 52/12. Five-hour limits can constrain realized use. The Preview variant has no published plan allowance and is excluded; this guard is intentionally zero-hit while AA lacks that variant. No allowance is inferred for MiniMax M3 or earlier models. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "2026-11-30 verify (https://modeldial.com/en/subscriptions): Intl·Build fee $132/month and MiniMax M3.1 Flash allowance $1150.26/month unchanged; multiplier refreshed to 0.114757 (was 0.114949).",
+      "publishedAt": "2026-11-30T08:31:22.433Z",
       "builtin": true
     },
     {
@@ -2457,10 +2493,10 @@
       "name": "MiniMax China Go",
       "kind": "subscription",
       "monthlyFee": 7.298944,
-      "manualRatio": 0.080208,
+      "manualRatio": 0.079216,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.080208
+        "value": 0.079216
       },
       "rules": {},
       "nameIncludes": [
@@ -2474,12 +2510,13 @@
           "match": "minimax m3.1 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.080208
+            "value": 0.079216
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiniMax column \"国内 · Go\". CNY 49/month; USD monthlyFee 7.298944 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: MiniMax M3.1 Flash $21/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international Go/Explore/Build columns are distinct; do not scale one region from another. Published per-week API-equivalent estimates are converted by 52/12. Five-hour limits can constrain realized use. The Preview variant has no published plan allowance and is excluded; this guard is intentionally zero-hit while AA lacks that variant. No allowance is inferred for MiniMax M3 or earlier models. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiniMax tier CN · Go. Monthly fee $7.298944. Per-model API-equivalent USD per month: MiniMax M3.1 Flash $92.14. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -2487,10 +2524,10 @@
       "name": "MiniMax China Explore",
       "kind": "subscription",
       "monthlyFee": 17.726007,
-      "manualRatio": 0.063916,
+      "manualRatio": 0.064129,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.063916
+        "value": 0.064129
       },
       "rules": {},
       "nameIncludes": [
@@ -2504,12 +2541,13 @@
           "match": "minimax m3.1 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.063916
+            "value": 0.064129
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiniMax column \"国内 · Explore\". CNY 119/month; USD monthlyFee 17.726007 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: MiniMax M3.1 Flash $64/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international Go/Explore/Build columns are distinct; do not scale one region from another. Published per-week API-equivalent estimates are converted by 52/12. Five-hour limits can constrain realized use. The Preview variant has no published plan allowance and is excluded; this guard is intentionally zero-hit while AA lacks that variant. No allowance is inferred for MiniMax M3 or earlier models. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiniMax tier CN · Explore. Monthly fee $17.726007. Per-model API-equivalent USD per month: MiniMax M3.1 Flash $276.41. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     },
     {
@@ -2517,10 +2555,10 @@
       "name": "MiniMax China Build",
       "kind": "subscription",
       "monthlyFee": 69.86132,
-      "manualRatio": 0.063223,
+      "manualRatio": 0.063187,
       "defaultRule": {
         "type": "multiplier",
-        "value": 0.063223
+        "value": 0.063187
       },
       "rules": {},
       "nameIncludes": [
@@ -2534,12 +2572,13 @@
           "match": "minimax m3.1 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.063223
+            "value": 0.063187
           }
         }
       ],
-      "asOf": "2026-11-07",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-07 (review date, not a new measurement date; page re-fetched on this date and the pricing table shows the same numbers as the previous review). Source: https://modeldial.com/subscriptions ; MiniMax column \"国内 · Build\". CNY 469/month; USD monthlyFee 69.86132 uses this page's stated USD1 = CNY6.7133 (review-date conversion, not a live FX quote). Displayed approximate API-equivalent USD: MiniMax M3.1 Flash $255/week. Each model ratio = USD monthlyFee / its monthly equivalent, rounded to six decimals; displayed USD values are used without inferring additional precision from token counts. Domestic and international Go/Explore/Build columns are distinct; do not scale one region from another. Published per-week API-equivalent estimates are converted by 52/12. Five-hour limits can constrain realized use. The Preview variant has no published plan allowance and is excluded; this guard is intentionally zero-hit while AA lacks that variant. No allowance is inferred for MiniMax M3 or earlier models. Full usable quota assumed; shared model allowances cannot be added. Workload, caching and short-window limits affect realized value; these are not official USD balances.",
+      "asOf": "2026-11-30",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiniMax tier CN · Build. Monthly fee $69.86132. Per-model API-equivalent USD per month: MiniMax M3.1 Flash $1105.62. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-11-30T08:45:05.945Z",
       "builtin": true
     }
   ];
