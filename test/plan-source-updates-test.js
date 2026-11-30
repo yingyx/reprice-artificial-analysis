@@ -31,12 +31,13 @@ assert.equal(confirmed.checkpoints.alpha.agentFingerprint, 'evidence-alpha');
 
 const partial = planUpdates(base, plan, {}, id => {
   if (id === 'beta') throw new SyntaxError('Interrupted result write');
-  return update(base.sources[0]);
+  return { status: 'update', patch: { notes: 'Verified new evidence.', manualRatio: 0.2 } };
 });
 assert.equal(partial.publish, true);
 assert.deepEqual(partial.summary.map(row => row.status), ['pending review', 'failed']);
 assert.equal(partial.doc.sources[0].asOf, '2026-11-28');
 assert.equal(partial.doc.sources[0].publishedAt, plan.now);
+assert.equal(partial.doc.sources[0].manualRatio, 0.2);
 assert.deepEqual(partial.doc.sources[1], base.sources[1]);
 
 const fromReview = partial.doc.sources[0];

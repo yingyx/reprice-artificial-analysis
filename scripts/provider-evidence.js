@@ -115,7 +115,8 @@ function monthlyCredits(html, provider, consoleHtml = '') {
       table.rows[0].some(cell => /^input/i.test(cell)))
       .flatMap(table => table.rows.slice(1).filter(row => /%|discount|preview|free/i.test(row.join(' '))))
       .sort();
-    return { models, offers };
+    const fee = numeric(plainText(html), '\\bYour\\s*\\$(' + NUMBER + ')\\s+buys\\b');
+    return { fee, currency: fee === null ? null : '$', models, offers };
   }
   const plan = all.find(table => table.rows[0][0] === 'Plan' && table.rows[0][1] === 'Price');
   const planFee = plan?.rows.slice(1).find(row => row[0].toLowerCase().replaceAll(' ', '-') === provider.tier)?.[1];

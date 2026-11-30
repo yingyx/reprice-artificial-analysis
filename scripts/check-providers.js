@@ -181,8 +181,9 @@ async function main(dir) {
   writeJson(path.join(dir, 'plan.json'), plan);
   for (const record of plan.records) {
     if (!record.needsAgent) continue;
+    const profile = record.profile && { ...record.profile, notes: undefined };
     writeJson(path.join(dir, 'tasks', record.id + '.json'), {
-      id: record.id, profile: record.profile, managedModels: managedModels(record.id), evidence: record.evidence
+      id: record.id, profile, managedModels: managedModels(record.id), evidence: record.evidence
     });
   }
   console.log(plan.records.map(record => record.id + '  ' + (record.skipped || [

@@ -9,12 +9,22 @@ const { validateProfile } = require('./build-sources.js');
 const { modelKey } = require('./provider-evidence.js');
 const { estimateSource, managedModels } = require('./source-estimates.js');
 
+const PATCH_FIELDS = new Set([
+  'name', 'monthlyFee', 'manualRatio', 'defaultRule', 'rules', 'nameIncludes', 'promos', 'notes'
+]);
+
 function candidateProfile(record, result) {
   if (result?.status === 'unchanged' && record.profile) return record.profile;
-  if (result?.status !== 'update' || result.source?.id !== record.id) {
-    throw new Error('No completed result for this source');
+  if (result?.status !== 'update') throw new Error('No completed result for this source');
+  let source = result.source;
+  if (result.patch != null) {
+    if (!record.profile || source || typeof result.patch !== 'object' || Array.isArray(result.patch) ||
+      !Object.keys(result.patch).every(field => PATCH_FIELDS.has(field))) {
+      throw new Error('Invalid pricing patch for this source');
+    }
+    source = { ...record.profile, ...result.patch };
   }
-  const { source } = result;
+  if (source?.id !== record.id) throw new Error('No completed result for this source');
   const mustKeep = new Set(managedModels(record.id).map(modelKey));
   for (const property of ['nameIncludes', 'promos']) {
     const managed = profile => (profile?.[property] || []).filter(entry => mustKeep.has(modelKey(entry.match)));
