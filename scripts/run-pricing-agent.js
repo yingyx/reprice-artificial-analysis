@@ -5,6 +5,24 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+function readResponse(events) {
+  let text = '';
+  for (const line of events.split(/\r?\n/)) {
+    try {
+      const event = JSON.parse(line);
+      if (event?.type === 'text' && typeof event.part?.text === 'string' && event.part.text.trim()) {
+        text = event.part.text.trim();
+      }
+    } catch {
+      // OpenCode may print a notice outside the event stream.
+    }
+  }
+  const json = text.match(/(?:^|\n)```(?:json)?[^\S\n]*\n([\s\S]*?)\n```\s*$/i)?.[1] || text;
+  const response = JSON.parse(json);
+  if (!['unchanged', 'update', 'incomplete'].includes(response?.status)) throw new Error('No pricing response');
+  return response;
+}
+
 const dir = 'dist/pricing';
 const resultDir = path.join(dir, 'results');
 const model = process.env.AGENT_MODEL;
@@ -17,30 +35,44 @@ const provider = process.env.AGENT_PROVIDER_ID || model.split('/')[0];
 const options = { apiKey: '{env:AGENT_API_KEY}' };
 if (process.env.AGENT_BASE_URL) options.baseURL = process.env.AGENT_BASE_URL;
 const config = { provider: { [provider]: { options } }, agent: { build: { steps: 12, prompt } } };
-const toolOutput = path.join(os.homedir(), '.local', 'share', 'opencode', 'tool-output', '*');
+const dataHome = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
+const toolOutput = path.join(dataHome, 'opencode', 'tool-output', '*');
+const permissions = {
+  '*': 'deny',
+  // OpenCode checks the external directory by absolute path and the read by worktree-relative path.
+  read: { '*': 'deny', [path.relative(process.cwd(), toolOutput).split(path.sep).join('/')]: 'allow' },
+  external_directory: { '*': 'deny', [toolOutput.split(path.sep).join('/')]: 'allow' },
+  webfetch: 'allow'
+};
 
 for (const id of process.argv.slice(2)) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('Invalid source id');
   const input = dir + '/tasks/' + id + '.json';
   const output = dir + '/results/' + id + '.json';
-  const permissions = {
-    '*': 'deny',
-    read: { '*': 'deny', [input]: 'allow', ['**/' + input]: 'allow', [toolOutput]: 'allow' },
-    external_directory: { '*': 'deny', [toolOutput]: 'allow' },
-    edit: { '*': 'deny', [output]: 'allow', ['**/' + output]: 'allow' },
-    webfetch: 'allow'
-  };
+  const task = fs.readFileSync(input, 'utf8');
   const log = fs.openSync(path.join(resultDir, id + '.log'), 'w');
   let result;
   try {
-    result = spawnSync('timeout', ['--kill-after=10s', '7m', 'opencode', 'run', '--pure', '--agent', 'build', '--model', model,
-      'Read ' + input + '. Write your verified result to ' + output + '.'], {
-      stdio: ['ignore', log, log],
+    result = spawnSync('timeout', ['--kill-after=10s', '7m', 'opencode', 'run', '--pure', '--agent', 'build',
+      '--model', model, '--format', 'json', '--title', 'Verify ' + id], {
+      input: task,
+      encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
+      stdio: ['pipe', 'pipe', log],
       env: { ...process.env, OPENCODE_CONFIG_CONTENT: JSON.stringify(config), OPENCODE_PERMISSION: JSON.stringify(permissions) }
     });
+    if (result.stdout) fs.writeFileSync(log, result.stdout);
   } finally {
     fs.closeSync(log);
   }
   console.log(id + ': ' + (result.error?.message || 'OpenCode exit ' + (result.status ?? result.signal)));
-  if (!fs.existsSync(output)) console.warn(id + ': no result recorded');
+  if (result.error || result.status !== 0) continue;
+  let response;
+  try {
+    response = readResponse(result.stdout);
+  } catch {
+    console.warn(id + ': no valid JSON result recorded');
+    continue;
+  }
+  fs.writeFileSync(output, JSON.stringify(response, null, 2) + '\n', 'utf8');
 }

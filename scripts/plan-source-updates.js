@@ -78,11 +78,18 @@ function planUpdates(doc, plan, pending, getResult) {
     let candidate = record.profile;
     let checked = record.verified;
     let error;
+    let unresolved;
     if (record.needsAgent) {
       try {
-        const verified = candidateProfile(record, getResult(id));
-        candidate = repriceForNewFee(record.profile, verified, record.evidence);
-        checked = true;
+        const result = getResult(id);
+        if (result?.status === 'incomplete' && typeof result.detail === 'string' && result.detail.trim()) {
+          unresolved = result.detail.trim().slice(0, 500);
+          checked = false;
+        } else {
+          const verified = candidateProfile(record, result);
+          candidate = repriceForNewFee(record.profile, verified, record.evidence);
+          checked = true;
+        }
       } catch (failure) {
         error = failure.message;
       }
@@ -104,12 +111,12 @@ function planUpdates(doc, plan, pending, getResult) {
       ...(checked && record.agentFingerprint && { agentFingerprint: record.agentFingerprint }),
       evidenceFingerprint: record.evidenceFingerprint,
       version: state,
-      status: error ? 'failed' : !record.estimateComplete || record.evidence.errors.length ? 'incomplete' :
+      status: error ? 'failed' : unresolved || !record.estimateComplete || record.evidence.errors.length ? 'incomplete' :
         inReview ? 'pending review' : checked ? 'verified' : 'unavailable'
     };
     summary.push({
       id, status: checkpoints[id].status, inReview, checkedAt: plan.now,
-      detail: [error, ...record.evidence.errors.map(item => item.error),
+      detail: [error, unresolved, ...record.evidence.errors.map(item => item.error),
         !record.estimateComplete && 'Direct or proxy estimate inputs unavailable'].filter(Boolean).join('. ')
     });
   }

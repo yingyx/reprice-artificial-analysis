@@ -29,6 +29,12 @@ assert.equal(confirmed.publish, false);
 assert.deepEqual(confirmed.doc, base);
 assert.equal(confirmed.checkpoints.alpha.agentFingerprint, 'evidence-alpha');
 
+const unresolved = planUpdates(base, plan, {}, () => ({ status: 'incomplete', detail: 'No usage sample' }));
+assert.equal(unresolved.publish, false);
+assert.equal(unresolved.summary[0].status, 'incomplete');
+assert.equal(unresolved.summary[0].detail, 'No usage sample');
+assert.equal(unresolved.checkpoints.alpha.agentFingerprint, undefined);
+
 const partial = planUpdates(base, plan, {}, id => {
   if (id === 'beta') throw new SyntaxError('Interrupted result write');
   return { status: 'update', patch: { notes: 'Verified new evidence.', manualRatio: 0.2 } };
