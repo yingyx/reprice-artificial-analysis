@@ -16,7 +16,7 @@ const prompt = fs.readFileSync('.github/update-sources-prompt.md', 'utf8');
 const provider = process.env.AGENT_PROVIDER_ID || model.split('/')[0];
 const options = { apiKey: '{env:AGENT_API_KEY}' };
 if (process.env.AGENT_BASE_URL) options.baseURL = process.env.AGENT_BASE_URL;
-const config = { provider: { [provider]: { options } }, agent: { build: { steps: 12 } } };
+const config = { provider: { [provider]: { options } }, agent: { build: { steps: 12, prompt } } };
 const toolOutput = path.join(os.homedir(), '.local', 'share', 'opencode', 'tool-output', '*');
 
 for (const id of process.argv.slice(2)) {
@@ -34,7 +34,7 @@ for (const id of process.argv.slice(2)) {
   let result;
   try {
     result = spawnSync('timeout', ['--kill-after=10s', '7m', 'opencode', 'run', '--pure', '--agent', 'build', '--model', model,
-      prompt + '\nRead ' + input + '. Write your verified result to ' + output + '.'], {
+      'Read ' + input + '. Write your verified result to ' + output + '.'], {
       stdio: ['ignore', log, log],
       env: { ...process.env, OPENCODE_CONFIG_CONTENT: JSON.stringify(config), OPENCODE_PERMISSION: JSON.stringify(permissions) }
     });
