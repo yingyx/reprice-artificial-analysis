@@ -75,7 +75,7 @@
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.667
+            "value": 0.167
           }
         },
         {
@@ -207,7 +207,8 @@
         {
           "match": "hy4 flash",
           "rule": {
-            "type": "exclude"
+            "type": "multiplier",
+            "value": 0.1
           }
         },
         {
@@ -253,8 +254,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-11-25",
-      "notes": "$10/mo subscription (opencode.ai/go pricing card \"Go $10 per month\"; opencode.ai/docs/go plan table \"Go $10/month - Lower-cost access to the models below\"). Re-verified against pages fetched 2026-11-25 (opencode.ai/go Included-models chart and opencode.ai/docs/go): the chart now lists 32 models = 28 paid + 4 free limited-time (Beam Free, HungerG Free, Hy4 flash Free, Iceman Contributor Free), down from 34 at the 2026-11-16 review. Changes since the 2026-11-22 review: (1) GLM-5.3's Go monthly limit is now $200 (chart \"GLM-5.3 Go: $200; Go Plus: $400\") and the docs footnote \"GLM-5.3: Higher usage limits apply through November 22, 2026\" is gone -> pattern \"glm-5.3\" = 10/200 = 0.05 (0.02 under the expired $500 promo, $15 base before that) and the expired promo entry (endsAt 2026-11-22) is removed; the \"glm-5.3-flash\" ordering-guard promo stays at 0.167 = 10/60 so a future \"glm-5.3\" promo cannot misprice the sibling label \"GLM-5.3-Flash\"; (2) LongCat appears only as paid \"LongCat 2.5\" (New, Limited regions; Go $60 / Go Plus $240) -> pattern renamed \"longcat-2.5\" = 10/60 = 0.167, replacing \"longcat-2.0\", which is no longer in the plan and stays at AA list price; (3) MiMo-V2.5 and MiMo-V2.5-Pro left the lineup (chart and docs privacy table show only MiMo-V2.6-Pro / MiMo-V2.6-Flash) - Go never carried their patterns, Go Plus drops them. Free models get no pattern and stay at AA list price. Every other per-model monthly limit is unchanged, so nameIncludes values stay 10/that model's limit: $15 -> 0.667 (11 models: Kimi K3, Kimi K3.1 Pro, Qwen3.8 Max, Grok 4.7, Step 5 Preview, Qwen4 Max, DeepSeek V4 Pro, GPT-5.6 Luna, MiMo-V2.6-Pro, Claude Haiku 5.5, GPT-6 Luna); $60 -> 0.167 (11 models: GLM-5.2, Kimi K2.7 Code, Hy4, MiniMax-M3, Hy3, Qwen3.7 Plus, GLM-5.3-Flash, LongCat 2.5, MiMo-V2.6-Flash, Muse Spark 1.2 Contributor, Muse Spark 1.3 Contributor); $30 -> 0.333 (Gemini 4 Argon base, Hy4 preview, Qwen3.8 Flash); $20 -> 0.5 (MiniMax M3.1 Flash); $100 -> 0.1 (DeepSeek V4.1 Flash 1017); $200 -> 0.05 (GLM-5.3). manualRatio/defaultRule stay 10/15 = 0.666667: $15 and $60 tie at 11 models each as the most common allowance. Gemini 4 Argon 50%-off offer still on the page with a stated end date (docs footnote \"The 50% discount applies through November 30, 2026\", half-price tokens with monthly limit $30 -> 0.167 while active, endsAt 2026-11-30, falling back to the 0.333 base = 10/30). Zero-hit excludes kept: \"quasar\", \"hy4 flash\" (free variant), \"hy3-preview\"; zero-hit patterns kept: muse spark 1.3/1.2 contributor (plan includes Contributor tiers; AA lists only non-Contributor) and hy4 preview (AA does not list it yet). DeepSeek V4.1 Flash uses the published $100/$200 limits with no promo (no \"4x limited time\" banner on the fetched /go page). The task's AA model-names file (aa-model-names.json) was unreadable this run (permission denied), so the AA-name cross-check for the new \"longcat-2.5\" pattern could not be executed; pricing verified from the provider pages only.",
+      "asOf": "2026-12-01",
+      "notes": "2026-12-01 verify vs https://opencode.ai/go and https://opencode.ai/docs/go (fee $10/mo): Kimi K3.1 Pro Go monthly limit $60 -> 10/60=0.167 (was 0.667); Hy4 flash New Go monthly limit $100 -> 10/100=0.1 (was exclude, which dropped a paid tier model and let broader \"hy4\" 0.167 misprice it). Limits are published per-model monthly USD allowances on Go's shared pool; Gemini 4 Argon 50% promo ended 2026-11-30 so base 10/30=0.333 applies.",
+      "publishedAt": "2026-12-01T21:52:10.139Z",
       "builtin": true
     },
     {
