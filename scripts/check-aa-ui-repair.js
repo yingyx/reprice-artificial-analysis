@@ -5,6 +5,9 @@ const crypto = require('node:crypto');
 require('../src/content/extract.js');
 const { readFlightRecords } = globalThis.RepriceAA.extract;
 const pixelTolerance = 2;
+const DEFAULT_PR_TITLE = 'fix: restore AA chart repricing';
+const CONVENTIONAL_TITLE_RE = /^(?:feat|fix|refactor|perf|chore|docs|style|test|build|ci|revert)(?:\([a-z0-9][a-z0-9._/-]*\))?!?: [^\s\r\n][^\r\n]*$/;
+const MAX_PR_TITLE_LENGTH = 72;
 
 function readJson(dir, file) {
   return JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
@@ -35,12 +38,31 @@ function attribute(tag, name) {
 function fitAxis(ticks, logarithmic) {
   if (ticks.length < 2) return null;
   const transform = logarithmic ? Math.log : value => value;
-  const [first, last] = [ticks[0], ticks.at(-1)];
-  const slope = (last.pixel - first.pixel) / (transform(last.value) - transform(first.value));
-  if (!Number.isFinite(slope) || !slope) return null;
-  const pixelAt = value => first.pixel + (transform(value) - transform(first.value)) * slope;
-  // The native labels can be rounded. Skip axes that cannot be recovered from their ticks.
-  return ticks.every(tick => Math.abs(pixelAt(tick.value) - tick.pixel) <= pixelTolerance) ? pixelAt : null;
+  const build = (a, b) => {
+    const denom = transform(b.value) - transform(a.value);
+    if (!Number.isFinite(denom) || !denom) return null;
+    const slope = (b.pixel - a.pixel) / denom;
+    if (!Number.isFinite(slope) || !slope) return null;
+    return value => a.pixel + (transform(value) - transform(a.value)) * slope;
+  };
+  const exact = build(ticks[0], ticks.at(-1));
+  if (exact && ticks.every(tick => Math.abs(exact(tick.value) - tick.pixel) <= pixelTolerance)) return exact;
+  if (ticks.length < 4) return null;
+  // Recharts can nudge an outer edge tick inward to avoid clipping at the SVG border.
+  for (const [a, b] of [[ticks[0], ticks.at(-2)], [ticks[1], ticks.at(-1)], [ticks[1], ticks.at(-2)]]) {
+    const pixelAt = build(a, b);
+    if (!pixelAt) continue;
+    const interior = ticks.slice(1, -1);
+    if (!interior.every(tick => Math.abs(pixelAt(tick.value) - tick.pixel) <= pixelTolerance)) continue;
+    const firstExpected = pixelAt(ticks[0].value);
+    const lastExpected = pixelAt(ticks.at(-1).value);
+    const dir = Math.sign(lastExpected - firstExpected);
+    const firstErr = (ticks[0].pixel - firstExpected) * dir;
+    const lastErr = (lastExpected - ticks.at(-1).pixel) * dir;
+    const edgeOk = err => Math.abs(err) <= pixelTolerance || (err > 0 && err <= 16);
+    if (edgeOk(firstErr) && edgeOk(lastErr)) return pixelAt;
+  }
+  return null;
 }
 
 function nativeGeometry(html, axes) {
@@ -271,6 +293,51 @@ function needsFullVerification() {
     stripRegistrations(execFileSync('git', ['show', 'HEAD:' + file], { encoding: 'utf8' }));
 }
 
+function sanitizePrTitle(candidate) {
+  if (typeof candidate !== 'string') return null;
+  let title = candidate.trim().replace(/^`+([^`]+)`+$/, '$1').trim();
+  if ((title.startsWith('"') && title.endsWith('"')) || (title.startsWith("'") && title.endsWith("'"))) {
+    title = title.slice(1, -1).trim();
+  }
+  title = title.replace(/[\t ]+/g, ' ').replace(/\.$/, '').trim();
+  if (!title || title.length > MAX_PR_TITLE_LENGTH || /[\x00-\x1f\x7f]/.test(title)) return null;
+  return CONVENTIONAL_TITLE_RE.test(title) ? title : null;
+}
+
+function extractPrTitle(logText) {
+  const texts = [];
+  for (const line of String(logText || '').split(/\r?\n/)) {
+    try {
+      const event = JSON.parse(line);
+      if (event?.type === 'text' && typeof event.part?.text === 'string' && event.part.text.trim()) {
+        texts.push(event.part.text);
+      }
+    } catch {
+      // Fall back to plain text logs below when not JSONL.
+    }
+  }
+  const blocks = texts.length ? texts.slice().reverse() : [String(logText || '')];
+  for (const block of blocks) {
+    const lines = block.split(/\r?\n/).reverse();
+    for (const line of lines) {
+      const match = line.trim().match(/^(?:[-*]\s*)?(?:\*\*)?PR_TITLE(?:\*\*)?\s*:\s*(.+)$/i);
+      if (match) {
+        const valid = sanitizePrTitle(match[1]);
+        if (valid) return valid;
+      }
+    }
+    try {
+      const fenced = block.match(/(?:^|\n)```(?:json)?[^\S\n]*\n([\s\S]*?)\n```\s*$/i)?.[1] || block.trim();
+      const parsed = JSON.parse(fenced);
+      const valid = sanitizePrTitle(parsed?.prTitle ?? parsed?.pr_title ?? parsed?.title);
+      if (valid) return valid;
+    } catch {
+      // Ignore non-JSON assistant messages.
+    }
+  }
+  return DEFAULT_PR_TITLE;
+}
+
 if (require.main === module) {
   const [, , mode, before, output, targetFile] = process.argv;
   try {
@@ -284,11 +351,20 @@ if (require.main === module) {
       console.log(fingerprint(JSON.parse(fs.readFileSync(before, 'utf8'))));
     } else if (mode === 'needs-full') {
       console.log(needsFullVerification());
-    } else throw new Error('Expected the triage or verify command.');
+    } else if (mode === 'pr-title') {
+      const text = before && fs.existsSync(before) ? fs.readFileSync(before, 'utf8') : '';
+      console.log(extractPrTitle(text));
+    } else if (mode === 'validate-title') {
+      const text = before && fs.existsSync(before) ? fs.readFileSync(before, 'utf8') : '';
+      console.log(sanitizePrTitle(text) || DEFAULT_PR_TITLE);
+    } else throw new Error('Expected the triage, verify, fingerprint, needs-full, pr-title, or validate-title command.');
   } catch (err) {
     console.error(err.message);
     process.exitCode = 1;
   }
 }
 
-module.exports = { writeTriage, verify, nativeGeometry, matchesPoint, chartRoute };
+module.exports = {
+  writeTriage, verify, nativeGeometry, matchesPoint, chartRoute,
+  DEFAULT_PR_TITLE, sanitizePrTitle, extractPrTitle
+};

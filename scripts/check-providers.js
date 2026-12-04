@@ -7,7 +7,9 @@ const { plainText, modelKey, modelDial, monthlyCredits } = require('./provider-e
 const { officialRequests, estimateSource, managedModels, monthly, reconcilePublished } = require('./source-estimates.js');
 
 const SOURCE_ID = /^[a-z0-9][a-z0-9-]*$/;
-const MAX_GROUP_SIZE = 3;
+const MAX_GROUP_SIZE = 2;
+const MULTIPLIER_TOLERANCE = 0.001;
+const matchKey = value => String(value).toLowerCase().replace(/[\s\-_.]+/g, '');
 
 const byId = doc => new Map(doc.sources.map(source => [source.id, source]));
 const hash = value => crypto.createHash('sha256').update(JSON.stringify(value, (_, item) =>
@@ -57,6 +59,12 @@ function supplementalSignals(html, group) {
       return [goat[0].slice(0, goat[0].indexOf('/mo') + 3), ...rates];
     }
   }
+  if (group === 'opencode') {
+    return [...new Set(Array.from(
+      text.matchAll(/[^.!?]{0,80}(?:\d+%\s*(?:off|discount)|\b(?:ends?|through|until)\s+[A-Z][a-z]+\s+\d{1,2}(?:,\s*\d{4})?|\d+(?:\.\d+)?\s*[×x]\s+(?:credits|usage))[^.!?]{0,80}/gi),
+      match => match[0].replace(/\s+/g, ' ').trim()
+    ))].filter(line => !/ZDR agreement/i.test(line)).sort();
+  }
   // Marketing copy and counters should not invalidate every plan on a site.
   // Keep changes to advertised prices and dated offers visible to review.
   return [...new Set(Array.from(text.matchAll(
@@ -79,16 +87,90 @@ function plannedBatches(records) {
   return batches;
 }
 
+function matchPatternRule(profile, label) {
+  const entries = profile?.nameIncludes || [];
+  const exact = modelKey(label);
+  const byExact = entries.find(entry => !entry.match.startsWith('/') && modelKey(entry.match) === exact);
+  if (byExact) return byExact;
+  const target = matchKey(label);
+  return entries.find(entry => !entry.match.startsWith('/') && target.includes(matchKey(entry.match))) || null;
+}
+
 function allowanceCalculations(table, profile) {
   if (table?.currency !== '$' || !(table.fee > 0)) return null;
-  const rules = new Map((profile?.nameIncludes || []).map(entry => [modelKey(entry.match), entry.rule]));
   return Object.fromEntries(Object.entries(table.models).flatMap(([key, row]) => {
     const monthlyUsd = monthly(row, 'usd');
     if (!monthlyUsd) return [];
-    const current = rules.get(modelKey(row.model));
-    return [[key, { monthlyUsd, multiplier: Number((table.fee / monthlyUsd).toFixed(6)),
-      ...(current?.type === 'multiplier' && { currentMultiplier: current.value }) }]];
+    const hit = matchPatternRule(profile, row.model);
+    const current = hit?.rule;
+    return [[key, {
+      monthlyUsd,
+      multiplier: Number((table.fee / monthlyUsd).toFixed(6)),
+      ...(hit && { matchedPattern: hit.match }),
+      ...(current?.type === 'multiplier' && { currentMultiplier: current.value }),
+      ...(current && current.type !== 'multiplier' && { currentRule: current.type })
+    }]];
   }));
+}
+
+function buildAgentTask(record) {
+  const { id, profile, evidence } = record;
+  const managed = managedModels(id);
+  const managedKeys = new Set(managed.map(modelKey));
+  const table = evidence.table;
+  const calcs = evidence.calculations || {};
+  const changes = [];
+  const unchanged = [];
+  if (table?.models) {
+    for (const [key, row] of Object.entries(table.models)) {
+      const calc = calcs[key];
+      if (calc) {
+        const same = calc.currentMultiplier != null && !calc.currentRule &&
+          Math.abs(calc.multiplier - calc.currentMultiplier) <= MULTIPLIER_TOLERANCE;
+        if (same) {
+          unchanged.push(`${row.model} -> ${calc.matchedPattern} (${calc.currentMultiplier})`);
+        } else {
+          changes.push({ model: row.model, period: row.period, ...calc });
+        }
+      } else if (!managedKeys.has(modelKey(row.model))) {
+        const hit = matchPatternRule(profile, row.model);
+        changes.push({
+          model: row.model,
+          period: row.period,
+          ...(row.millionTokens != null && { millionTokens: row.millionTokens }),
+          ...(row.availability && { availability: row.availability }),
+          ...(hit && { matchedPattern: hit.match, currentRule: hit.rule?.type })
+        });
+      }
+    }
+  }
+  const additional = (evidence.additional || []).filter(page => page.signals?.length);
+  return {
+    id,
+    ...(managed.length && { managedModels: managed }),
+    profile: profile && { ...profile, notes: undefined },
+    evidence: {
+      provider: {
+        sourceId: evidence.provider.sourceId,
+        label: evidence.provider.label,
+        group: evidence.provider.group,
+        tier: evidence.provider.tier,
+        urls: evidence.provider.pages.map(page => page.url)
+      },
+      fee: table?.fee ?? null,
+      currency: table?.currency ?? null,
+      changes,
+      unchanged,
+      ...(table?.offers?.length && { offers: table.offers }),
+      ...(table?.requests?.length && { requests: table.requests }),
+      ...(additional.length && { additional }),
+      ...(evidence.official && { official: evidence.official }),
+      ...(evidence.officialUrls?.length && { officialUrls: evidence.officialUrls }),
+      ...(evidence.errors?.length && { errors: evidence.errors }),
+      ...(evidence.brief && { brief: evidence.brief }),
+      runStartedAt: evidence.runStartedAt
+    }
+  };
 }
 
 async function prepare({ providers, sources, checkpoints = {}, pending = {}, forced = [], forceAll = false,
@@ -138,7 +220,8 @@ async function prepare({ providers, sources, checkpoints = {}, pending = {}, for
     const table = primary && (provider.table ? modelDial(primary.html, provider)
       : monthlyCredits(primary.html, provider, consolePage?.html));
     if (primary && !table && !primary.error) errors.push({ url: primary.url, error: 'Expected pricing table is missing or ambiguous' });
-    const additional = pages.filter(page => page !== primary).map(page => ({
+    const additionalPages = provider.group === 'opencode' ? pages : pages.filter(page => page !== primary);
+    const additional = additionalPages.map(page => ({
       url: page.url, signals: supplementalSignals(page.html, provider.group)
     }));
     const managed = managedModels(id).map(modelKey);
@@ -187,10 +270,9 @@ async function main(dir) {
   writeJson(path.join(dir, 'plan.json'), plan);
   for (const record of plan.records) {
     if (!record.needsAgent) continue;
-    const profile = record.profile && { ...record.profile, notes: undefined };
-    writeJson(path.join(dir, 'tasks', record.id + '.json'), {
-      id: record.id, profile, managedModels: managedModels(record.id), evidence: record.evidence
-    });
+    const taskFile = path.join(dir, 'tasks', record.id + '.json');
+    fs.mkdirSync(path.dirname(taskFile), { recursive: true });
+    fs.writeFileSync(taskFile, JSON.stringify(buildAgentTask(record)) + '\n', 'utf8');
   }
   console.log(plan.records.map(record => record.id + '  ' + (record.skipped || [
     record.needsAgent ? 'agent' : 'no agent', record.estimateChanged && 'estimate updated',
@@ -203,7 +285,7 @@ async function main(dir) {
   }
 }
 
-module.exports = { byId, profileHash, readJson, writeJson, prepare };
+module.exports = { byId, profileHash, readJson, writeJson, prepare, buildAgentTask };
 
 if (require.main === module) main(process.argv[2]).catch(error => {
   console.error(error);

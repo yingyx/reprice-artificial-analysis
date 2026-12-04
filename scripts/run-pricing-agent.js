@@ -34,7 +34,7 @@ const prompt = fs.readFileSync('.github/update-sources-prompt.md', 'utf8');
 const provider = process.env.AGENT_PROVIDER_ID || model.split('/')[0];
 const options = { apiKey: '{env:AGENT_API_KEY}' };
 if (process.env.AGENT_BASE_URL) options.baseURL = process.env.AGENT_BASE_URL;
-const config = { provider: { [provider]: { options } }, agent: { build: { steps: 12, prompt } } };
+const config = { provider: { [provider]: { options } }, agent: { build: { steps: 8, prompt } } };
 const dataHome = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
 const toolOutput = path.join(dataHome, 'opencode', 'tool-output', '*');
 const permissions = {
@@ -53,7 +53,7 @@ for (const id of process.argv.slice(2)) {
   const log = fs.openSync(path.join(resultDir, id + '.log'), 'w');
   let result;
   try {
-    result = spawnSync('timeout', ['--kill-after=10s', '7m', 'opencode', 'run', '--pure', '--agent', 'build',
+    result = spawnSync('timeout', ['--kill-after=10s', '10m', 'opencode', 'run', '--pure', '--agent', 'build',
       '--model', model, '--format', 'json', '--title', 'Verify ' + id], {
       input: task,
       encoding: 'utf8',

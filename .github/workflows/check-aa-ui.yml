@@ -55,6 +55,16 @@ jobs:
             fi
           fi
           confirmed=$(jq 'length' dist/aa-ui/confirmed.json)
+          supported_regressions=0
+          if (( confirmed > 0 )) && [[ -f dist/aa-ui/retry/report.json ]]; then
+            supported_regressions=$(jq --slurpfile confirmed dist/aa-ui/confirmed.json '
+              ($confirmed[0] // []) as $ids |
+              [.charts[] | select((.chart as $c | $ids | index($c) != null) and
+                (.stage == "repricing" or .kind != "benchmark" or
+                  (.chart | startswith("/ | ") or startswith("/models | ") or startswith("/evaluations/artificial-analysis-intelligence-index | "))))] | length
+            ' dist/aa-ui/retry/report.json)
+          fi
+          coverage_gaps=$(( confirmed - supported_regressions ))
           status=pass
           if (( initial > 2 || retry > 2 )); then
             status='scan failed or timed out'
@@ -68,7 +78,9 @@ jobs:
           fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
           echo "confirmed=$confirmed" >> "$GITHUB_OUTPUT"
-          printf 'AA UI status: %s. Confirmed chart regressions: %s.\n' "$status" "$confirmed" >> "$GITHUB_STEP_SUMMARY"
+          echo "supported_regressions=$supported_regressions" >> "$GITHUB_OUTPUT"
+          echo "coverage_gaps=$coverage_gaps" >> "$GITHUB_OUTPUT"
+          printf 'AA UI status: %s. Confirmed issues: %s (%s supported regressions, %s unregistered chart gaps).\n' "$status" "$confirmed" "$supported_regressions" "$coverage_gaps" >> "$GITHUB_STEP_SUMMARY"
           for scan in initial retry; do
             if [[ -f "dist/aa-ui/$scan/report.json" ]]; then
               jq -r --arg scan "$scan" '"- \($scan): \(.pages | length) pages, \(.charts | length) charts, \(.status)."' "dist/aa-ui/$scan/report.json" >> "$GITHUB_STEP_SUMMARY"
@@ -83,11 +95,14 @@ jobs:
           open=$(gh pr list --head fix/aa-ui-compatibility --base main --state open --json number --jq '.[0].number // empty')
           if [[ -n "$open" ]]; then
             echo "Repair skipped while PR #$open is open." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=open-pr" >> "$GITHUB_OUTPUT"
+            echo "open_pr=$open" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           ready=$(node scripts/check-aa-ui-repair.js triage dist/aa-ui dist/aa-ui/triage.jsonl dist/aa-ui/target.json)
           if [[ "$ready" != true ]]; then
             echo 'Repair skipped because the confirmed charts lack matching native and inline evidence.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'skip=no-evidence' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           key=$(node scripts/check-aa-ui-repair.js fingerprint dist/aa-ui/target.json)
@@ -98,6 +113,7 @@ jobs:
               if gh run download "$run" --name aa-ui-repair-attempt --dir "$prior" &&
                 [[ -f "$prior/attempt-key" && "$(cat "$prior/attempt-key")" == "$key" ]]; then
                 echo 'An identical repair target was attempted in the past 48 hours. Repair skipped.' >> "$GITHUB_STEP_SUMMARY"
+                echo 'skip=recent-attempt' >> "$GITHUB_OUTPUT"
                 exit 0
               fi
             done
@@ -140,7 +156,7 @@ jobs:
           printf '%s\n' "$TARGET_KEY" > dist/aa-ui/attempt-key
           status=0
           prompt=$(cat .github/aa-ui-agent-prompt.md)
-          timeout --kill-after=10s 15m opencode run --pure --agent build --model "$AGENT_MODEL" "$prompt" >dist/aa-ui/agent.log 2>&1 || status=$?
+          timeout --kill-after=10s 15m opencode run --pure --agent build --model "$AGENT_MODEL" --format json "$prompt" >dist/aa-ui/agent.log 2>&1 || status=$?
           if (( status != 0 )); then
             echo "Repair agent exited with status $status. Any candidate must pass verification." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -176,6 +192,7 @@ jobs:
             exit 1
           fi
           git diff --no-ext-diff --no-textconv HEAD -- "${allowed[@]}" >dist/aa-ui/fix.patch
+          node scripts/check-aa-ui-repair.js pr-title dist/aa-ui/agent.log >dist/aa-ui/pr-title.txt
           echo 'patch=true' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         if: always()
@@ -193,8 +210,33 @@ jobs:
         if: ${{ !cancelled() && steps.probe.outputs.status != 'pass' && steps.probe.outputs.status != 'regression not confirmed' }}
         env:
           SCAN_STATUS: ${{ steps.probe.outputs.status }}
+          SUPPORTED_REGRESSIONS: ${{ steps.probe.outputs.supported_regressions }}
+          COVERAGE_GAPS: ${{ steps.probe.outputs.coverage_gaps }}
+          PATCH_READY: ${{ steps.validate.outputs.patch }}
+          GATE_SKIP: ${{ steps.gate.outputs.skip }}
+          OPEN_PR: ${{ steps.gate.outputs.open_pr }}
         run: |
-          echo "::error::${SCAN_STATUS:-AA scan did not complete}. See the run summary."
+          if [[ "$SCAN_STATUS" != 'confirmed regression' ]]; then
+            echo "::error::${SCAN_STATUS:-AA scan did not complete}. See the run summary."
+            exit 1
+          fi
+          if [[ "$PATCH_READY" == 'true' ]]; then
+            echo '::notice::Validated AA UI repair patch generated; opening draft PR.'
+            exit 0
+          fi
+          if [[ "$GATE_SKIP" == 'open-pr' ]]; then
+            echo "::warning::Confirmed AA UI issues remain (${SUPPORTED_REGRESSIONS:-0} supported, ${COVERAGE_GAPS:-0} unregistered); repair skipped while PR #$OPEN_PR is open."
+            exit 0
+          fi
+          if [[ "$GATE_SKIP" == 'recent-attempt' ]]; then
+            echo '::warning::Confirmed AA UI issues remain; identical repair target was already attempted in the past 48 hours.'
+            exit 0
+          fi
+          if [[ "${SUPPORTED_REGRESSIONS:-0}" == '0' ]]; then
+            echo "::notice::All supported AA charts passed; ${COVERAGE_GAPS:-0} unregistered evaluation chart(s) lack inline evidence for automatic support."
+            exit 0
+          fi
+          echo "::error::Confirmed regression on ${SUPPORTED_REGRESSIONS} supported AA chart(s). See the run summary."
           exit 1
 
   propose:
@@ -226,6 +268,8 @@ jobs:
           fi
           git apply --check --include=src/content/extract.js --include=src/content/chart-integration.js dist/aa-ui/fix.patch
           git apply --include=src/content/extract.js --include=src/content/chart-integration.js dist/aa-ui/fix.patch
+          title=$(node scripts/check-aa-ui-repair.js validate-title dist/aa-ui/pr-title.txt)
+          echo "title=$title" >> "$GITHUB_OUTPUT"
           if ! git diff --quiet; then echo 'ready=true' >> "$GITHUB_OUTPUT"; fi
       - uses: peter-evans/create-pull-request@v8
         if: steps.apply.outputs.ready == 'true'
@@ -239,8 +283,8 @@ jobs:
           add-paths: |
             src/content/extract.js
             src/content/chart-integration.js
-          title: 'fix: restore AA chart repricing'
-          commit-message: 'fix: restore AA chart repricing'
+          title: ${{ steps.apply.outputs.title }}
+          commit-message: ${{ steps.apply.outputs.title }}
           body: |
             The Chromium check reproduced an AA chart regression. The repository tests and live verification passed for the selected repair.
 

@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { prepare } = require('../scripts/check-providers');
+const { prepare, buildAgentTask } = require('../scripts/check-providers');
 const { modelDial, monthlyCredits, googleRates } = require('../scripts/provider-evidence');
 const { estimateSource } = require('../scripts/source-estimates');
 
@@ -103,6 +103,44 @@ async function test() {
   assert.deepEqual(quoted.profile.nameIncludes[0], kimi.nameIncludes[0]);
   const [unmapped] = (await kimiPlan([...kimiRows, ['New model', quota(50)]])).records;
   assert.equal(unmapped.needsAgent, true);
+
+  const openCodeProvider = {
+    sourceId: 'opencode-go-example', group: 'opencode', tier: 'go', label: 'OpenCode Go',
+    pages: [
+      { url: 'https://opencode.ai/go', expect: 'Go table' },
+      { url: 'https://opencode.ai/docs/go', expect: 'Go docs' }
+    ]
+  };
+  const openCodeDocsHtml = table([['Plan', 'Price'], ['Go', '$10/month']]) +
+    '<p>Gemini 4 Argon: The 50% discount applies through November 30, 2026.</p>' +
+    '<p>DeepSeek: ZDR agreement is renewed monthly. The current agreement is valid through December 31, 2026.</p>';
+  const openCodeConsoleHtml = '<p>$10 per month $40 per month</p>' + table([
+    ['Model', 'Relative request allowances', 'Est. requests / 5 hr', 'Monthly limit'],
+    ['Hy4 flash New', '', 'Go: 1000; Go Plus: 2000', 'Go: $100; Go Plus: $200'],
+    ['GLM-5.4 New', '', 'Go: 200; Go Plus: 800', 'Go: $15; Go Plus: $60'],
+    ['Gemini 4 Argon', '', 'Go: 142; Go Plus: 566', 'Go: $15; Go Plus: $60'],
+    ['Beam Contributor Free', '', 'Go: ∞; Go Plus: ∞', 'Go: ∞; Go Plus: ∞']
+  ]);
+  const openCodeProfile = {
+    id: 'opencode-go-example', name: 'OpenCode Go', kind: 'subscription', monthlyFee: 10,
+    manualRatio: 0.666667, defaultRule: { type: 'multiplier', value: 0.666667 }, rules: {},
+    nameIncludes: [
+      { match: 'hy4 flash', rule: { type: 'multiplier', value: 0.1 } },
+      { match: 'gemini 4 argon', rule: { type: 'multiplier', value: 0.333 } }
+    ]
+  };
+  const [ocRecord] = (await prepare({
+    providers: [openCodeProvider],
+    sources: { sources: [openCodeProfile] },
+    fetchText: async req => req.endsWith('/docs/go') ? openCodeDocsHtml : openCodeConsoleHtml
+  })).records;
+  const ocTask = buildAgentTask(ocRecord);
+  assert.deepEqual(ocTask.evidence.unchanged, ['Hy4 flash New -> hy4 flash (0.1)']);
+  assert.deepEqual(ocTask.evidence.changes.map(c => c.model), ['GLM-5.4 New', 'Gemini 4 Argon', 'Beam Contributor Free']);
+  assert.equal(ocTask.evidence.changes[1].matchedPattern, 'gemini 4 argon');
+  assert.equal(ocTask.evidence.changes[1].currentMultiplier, 0.333);
+  assert.equal(ocTask.evidence.additional.length, 1, 'ignores $10/mo noise and ZDR date');
+  assert.match(ocTask.evidence.additional[0].signals[0], /50% discount applies through November 30, 2026/);
   console.log('provider evidence tests passed');
 }
 

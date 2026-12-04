@@ -180,10 +180,7 @@ jobs:
             src/data/sources.js
           title: 'chore: update pricing data'
           commit-message: 'chore: update pricing data'
-          body: |
-            Proposed pricing changes based on provider evidence and validated estimates.
-
-            See the [workflow summary](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for source-level verification and unresolved inputs.
+          body-path: dist/pricing/pr-body.md
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
         with:

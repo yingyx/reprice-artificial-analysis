@@ -10,3 +10,8 @@ prices and mixed-model pricing.
 Use the read and edit tools. Edit only those two implementation files.
 Finish once a targeted repair is in place. The workflow runs the tests
 and live verification. If the evidence is insufficient, describe the gap.
+
+End your final reply with a single line `PR_TITLE: <title>` containing a
+concise Conventional Commit title (72 characters max, e.g.
+`fix(aa-ui): restore Harvey LAB-AA chart repricing` or
+`feat(aa-ui): support GPQA Diamond cost scatter`).
