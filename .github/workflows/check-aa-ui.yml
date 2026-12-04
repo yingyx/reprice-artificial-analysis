@@ -126,7 +126,7 @@ jobs:
         run: npm install --global opencode-ai@1.19.4
       - name: Ask OpenCode for a repair
         if: steps.gate.outputs.ready == 'true'
-        timeout-minutes: 17
+        timeout-minutes: 18
         env:
           TARGET_KEY: ${{ steps.gate.outputs.key }}
           AGENT_MODEL: ${{ vars.AGENT_MODEL }}
@@ -147,16 +147,25 @@ jobs:
             exit 1
           fi
           export OPENCODE_CONFIG_CONTENT="$(node -e '
+            const fs = require("node:fs");
             const env = process.env;
             const provider = env.AGENT_PROVIDER_ID || env.AGENT_MODEL.split("/")[0];
             const options = { apiKey: "{env:AGENT_API_KEY}" };
             if (env.AGENT_BASE_URL) options.baseURL = env.AGENT_BASE_URL;
-            console.log(JSON.stringify({ provider: { [provider]: { options } }, agent: { build: { steps: 14 } } }));
+            const prompt = fs.readFileSync(".github/aa-ui-agent-prompt.md", "utf8");
+            console.log(JSON.stringify({ provider: { [provider]: { options } }, agent: { build: { steps: 14, prompt } } }));
           ')"
           printf '%s\n' "$TARGET_KEY" > dist/aa-ui/attempt-key
-          status=0
-          prompt=$(cat .github/aa-ui-agent-prompt.md)
-          timeout --kill-after=10s 15m opencode run --pure --agent build --model "$AGENT_MODEL" --format json "$prompt" >dist/aa-ui/agent.log 2>&1 || status=$?
+          allowed=(src/content/extract.js src/content/chart-integration.js)
+          : > dist/aa-ui/agent.log
+          for attempt in 1 2; do
+            status=0
+            timeout --kill-after=10s 8m opencode run --pure --agent build --model "$AGENT_MODEL" --format json --title "Repair AA UI chart (attempt $attempt)" < dist/aa-ui/target.json >>dist/aa-ui/agent.log 2>&1 || status=$?
+            if ! git diff --quiet HEAD -- "${allowed[@]}"; then
+              break
+            fi
+            echo "Repair agent attempt $attempt exited with status $status without editing implementation files." >> "$GITHUB_STEP_SUMMARY"
+          done
           if (( status != 0 )); then
             echo "Repair agent exited with status $status. Any candidate must pass verification." >> "$GITHUB_STEP_SUMMARY"
           fi

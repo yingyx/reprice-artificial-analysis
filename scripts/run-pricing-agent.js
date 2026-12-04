@@ -45,34 +45,43 @@ const permissions = {
   webfetch: 'allow'
 };
 
+const MAX_ATTEMPTS = 2;
+const ATTEMPT_TIMEOUT = '8m';
+
 for (const id of process.argv.slice(2)) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('Invalid source id');
   const input = dir + '/tasks/' + id + '.json';
   const output = dir + '/results/' + id + '.json';
   const task = fs.readFileSync(input, 'utf8');
-  const log = fs.openSync(path.join(resultDir, id + '.log'), 'w');
-  let result;
-  try {
-    result = spawnSync('timeout', ['--kill-after=10s', '10m', 'opencode', 'run', '--pure', '--agent', 'build',
-      '--model', model, '--format', 'json', '--title', 'Verify ' + id], {
-      input: task,
-      encoding: 'utf8',
-      maxBuffer: 8 * 1024 * 1024,
-      stdio: ['pipe', 'pipe', log],
-      env: { ...process.env, OPENCODE_CONFIG_CONTENT: JSON.stringify(config), OPENCODE_PERMISSION: JSON.stringify(permissions) }
-    });
-    if (result.stdout) fs.writeFileSync(log, result.stdout);
-  } finally {
-    fs.closeSync(log);
+  const logFile = path.join(resultDir, id + '.log');
+  fs.writeFileSync(logFile, '', 'utf8');
+  let response = null;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const args = ['--kill-after=10s', ATTEMPT_TIMEOUT, 'opencode', 'run', '--pure', '--agent', 'build',
+      '--model', model, '--format', 'json', '--title', `Verify ${id} (attempt ${attempt})`];
+    if (process.env.AGENT_VARIANT) args.push('--variant', process.env.AGENT_VARIANT);
+    const log = fs.openSync(logFile, 'a');
+    let result;
+    try {
+      result = spawnSync('timeout', args, {
+        input: task,
+        encoding: 'utf8',
+        maxBuffer: 8 * 1024 * 1024,
+        stdio: ['pipe', 'pipe', log],
+        env: { ...process.env, OPENCODE_CONFIG_CONTENT: JSON.stringify(config), OPENCODE_PERMISSION: JSON.stringify(permissions) }
+      });
+      if (result.stdout) fs.writeFileSync(log, result.stdout);
+    } finally {
+      fs.closeSync(log);
+    }
+    console.log(`${id} (attempt ${attempt}): ${result.error?.message || 'OpenCode exit ' + (result.status ?? result.signal)}`);
+    if (result.error || result.status !== 0) continue;
+    try {
+      response = readResponse(result.stdout);
+      break;
+    } catch {
+      console.warn(`${id} (attempt ${attempt}): no valid JSON result recorded`);
+    }
   }
-  console.log(id + ': ' + (result.error?.message || 'OpenCode exit ' + (result.status ?? result.signal)));
-  if (result.error || result.status !== 0) continue;
-  let response;
-  try {
-    response = readResponse(result.stdout);
-  } catch {
-    console.warn(id + ': no valid JSON result recorded');
-    continue;
-  }
-  fs.writeFileSync(output, JSON.stringify(response, null, 2) + '\n', 'utf8');
+  if (response) fs.writeFileSync(output, JSON.stringify(response, null, 2) + '\n', 'utf8');
 }

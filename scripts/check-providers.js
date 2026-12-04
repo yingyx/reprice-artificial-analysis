@@ -7,7 +7,7 @@ const { plainText, modelKey, modelDial, monthlyCredits } = require('./provider-e
 const { officialRequests, estimateSource, managedModels, monthly, reconcilePublished } = require('./source-estimates.js');
 
 const SOURCE_ID = /^[a-z0-9][a-z0-9-]*$/;
-const MAX_GROUP_SIZE = 2;
+const MAX_GROUP_SIZE = 1;
 const MULTIPLIER_TOLERANCE = 0.001;
 const matchKey = value => String(value).toLowerCase().replace(/[\s\-_.]+/g, '');
 
@@ -63,7 +63,7 @@ function supplementalSignals(html, group) {
     return [...new Set(Array.from(
       text.matchAll(/[^.!?]{0,80}(?:\d+%\s*(?:off|discount)|\b(?:ends?|through|until)\s+[A-Z][a-z]+\s+\d{1,2}(?:,\s*\d{4})?|\d+(?:\.\d+)?\s*[×x]\s+(?:credits|usage))[^.!?]{0,80}/gi),
       match => match[0].replace(/\s+/g, ' ').trim()
-    ))].filter(line => !/ZDR agreement/i.test(line)).sort();
+    ))].filter(line => !/\b(?:ZDR|agreement is valid)\b/i.test(line)).sort();
   }
   // Marketing copy and counters should not invalidate every plan on a site.
   // Keep changes to advertised prices and dated offers visible to review.
@@ -113,6 +113,18 @@ function allowanceCalculations(table, profile) {
   }));
 }
 
+const GENERIC_TOKENS = new Set([
+  'new', 'pro', 'max', 'flash', 'mini', 'plus', 'lite', 'fast', 'ultra', 'super', 'small', 'large',
+  'preview', 'free', 'open', 'code', 'latest', 'limited', 'regions', 'time', 'contributor', 'effective',
+  'usage', 'credits', 'monthly', 'requests', 'cost', 'while', 'stealth', 'tier', 'lasts', 'discount',
+  'applies', 'through', 'until', 'the', 'and', 'for', 'per', 'month', 'valid', 'current', 'agreement', 'goat'
+]);
+
+function familyTokens(text) {
+  return (String(text || '').toLowerCase().match(/[a-z]{3,}|[a-z]+\d+/g) || [])
+    .filter(token => !GENERIC_TOKENS.has(token));
+}
+
 function buildAgentTask(record) {
   const { id, profile, evidence } = record;
   const managed = managedModels(id);
@@ -120,7 +132,7 @@ function buildAgentTask(record) {
   const table = evidence.table;
   const calcs = evidence.calculations || {};
   const changes = [];
-  const unchanged = [];
+  let unchangedCount = 0;
   if (table?.models) {
     for (const [key, row] of Object.entries(table.models)) {
       const calc = calcs[key];
@@ -128,13 +140,19 @@ function buildAgentTask(record) {
         const same = calc.currentMultiplier != null && !calc.currentRule &&
           Math.abs(calc.multiplier - calc.currentMultiplier) <= MULTIPLIER_TOLERANCE;
         if (same) {
-          unchanged.push(`${row.model} -> ${calc.matchedPattern} (${calc.currentMultiplier})`);
+          unchangedCount++;
         } else {
-          changes.push({ model: row.model, period: row.period, ...calc });
+          changes.push({
+            action: calc.matchedPattern ? 'update' : 'add',
+            model: row.model,
+            period: row.period,
+            ...calc
+          });
         }
       } else if (!managedKeys.has(modelKey(row.model))) {
         const hit = matchPatternRule(profile, row.model);
         changes.push({
+          action: 'info',
           model: row.model,
           period: row.period,
           ...(row.millionTokens != null && { millionTokens: row.millionTokens }),
@@ -145,10 +163,28 @@ function buildAgentTask(record) {
     }
   }
   const additional = (evidence.additional || []).filter(page => page.signals?.length);
+  const changeTokens = new Set([
+    ...changes.flatMap(item => familyTokens(item.model)),
+    ...changes.flatMap(item => familyTokens(item.matchedPattern)),
+    ...(profile?.promos || []).flatMap(promo => familyTokens(promo.match)),
+    ...additional.flatMap(page => page.signals.flatMap(familyTokens))
+  ]);
+  const matchedPatterns = new Set(changes.map(item => item.matchedPattern).filter(Boolean));
+  const relatedPatterns = (profile?.nameIncludes || []).filter(entry =>
+    matchedPatterns.has(entry.match) ||
+    entry.rule?.type === 'exclude' ||
+    familyTokens(entry.match).some(token => changeTokens.has(token))
+  );
+  const compactProfile = profile && {
+    ...profile,
+    notes: undefined,
+    nameIncludes: undefined,
+    existingNameIncludesCount: (profile.nameIncludes || []).length
+  };
   return {
     id,
     ...(managed.length && { managedModels: managed }),
-    profile: profile && { ...profile, notes: undefined },
+    profile: compactProfile,
     evidence: {
       provider: {
         sourceId: evidence.provider.sourceId,
@@ -160,7 +196,8 @@ function buildAgentTask(record) {
       fee: table?.fee ?? null,
       currency: table?.currency ?? null,
       changes,
-      unchanged,
+      unchangedCount,
+      ...(relatedPatterns.length && { relatedPatterns }),
       ...(table?.offers?.length && { offers: table.offers }),
       ...(table?.requests?.length && { requests: table.requests }),
       ...(additional.length && { additional }),

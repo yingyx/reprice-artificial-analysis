@@ -135,11 +135,19 @@ async function test() {
     fetchText: async req => req.endsWith('/docs/go') ? openCodeDocsHtml : openCodeConsoleHtml
   })).records;
   const ocTask = buildAgentTask(ocRecord);
-  assert.deepEqual(ocTask.evidence.unchanged, ['Hy4 flash New -> hy4 flash (0.1)']);
-  assert.deepEqual(ocTask.evidence.changes.map(c => c.model), ['GLM-5.4 New', 'Gemini 4 Argon', 'Beam Contributor Free']);
+  assert.equal(ocTask.profile.nameIncludes, undefined, 'unchanged nameIncludes omitted from agent task');
+  assert.equal(ocTask.profile.existingNameIncludesCount, 2);
+  assert.equal(ocTask.evidence.unchangedCount, 1);
+  assert.deepEqual(ocTask.evidence.changes.map(c => [c.action, c.model]), [
+    ['add', 'GLM-5.4 New'],
+    ['update', 'Gemini 4 Argon'],
+    ['info', 'Beam Contributor Free']
+  ]);
   assert.equal(ocTask.evidence.changes[1].matchedPattern, 'gemini 4 argon');
   assert.equal(ocTask.evidence.changes[1].currentMultiplier, 0.333);
+  assert.deepEqual(ocTask.evidence.relatedPatterns.map(p => p.match), ['gemini 4 argon']);
   assert.equal(ocTask.evidence.additional.length, 1, 'ignores $10/mo noise and ZDR date');
+  assert.equal(ocTask.evidence.additional[0].signals.length, 1);
   assert.match(ocTask.evidence.additional[0].signals[0], /50% discount applies through November 30, 2026/);
   console.log('provider evidence tests passed');
 }
