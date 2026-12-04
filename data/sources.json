@@ -879,6 +879,13 @@
           }
         },
         {
+          "match": "glm-5.4",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.667
+          }
+        },
+        {
           "match": "glm-5",
           "rule": {
             "type": "multiplier",
@@ -1264,6 +1271,13 @@
           }
         },
         {
+          "match": "inkling 2 small",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
+          }
+        },
+        {
           "match": "inkling 2",
           "rule": {
             "type": "exclude"
@@ -1358,6 +1372,34 @@
             "type": "multiplier",
             "value": 0.5
           }
+        },
+        {
+          "match": "ergo 1.0",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
+          }
+        },
+        {
+          "match": "subq savant 1.4",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.667
+          }
+        },
+        {
+          "match": "minimax m4",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
+          }
+        },
+        {
+          "match": "step 5",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
+          }
         }
       ],
       "promos": [
@@ -1382,9 +1424,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-11-29",
-      "notes": "$10/mo (commandcode.ai/docs/plans/goat: \"Your $10 buys up to $100 of credits - up to a 10x multiplier\"; commandcode.ai/pricing GOAT card \"Up to $100 in credits included [Up to ~$100 usage with deals]\"); usage limits unchanged ($20 per 5 hours, $50 per week, $100 per month - docs Usage limits section and pricing-limits windows table). Re-verified against pages fetched 2026-11-23 (commandcode.ai/docs/plans/goat, commandcode.ai/pricing, plus commandcode.ai/docs/resources/pricing-limits for the deals section): two model additions since the 2026-11-17 review. (1) The plan now includes the stable Tencent Hy4 at $20 monthly credits (docs new-models table row \"Tencent Hy4 ... $20\" and the requests-estimates row \"Tencent Hy4 1,220/3,060/6,120\") -> new pattern \"hy4\" = 10/20 = 0.5, inserted after \"hy4 preview\" and \"hy4 flash\" so those variants keep their own values (preview $20 -> 0.5, flash $15 -> 0.667); this supersedes the previous review's note that the plan carried only Tencent Hy4 Preview - and AA's \"Tencent Hy4\" label (verified on AA at the previous review) now reprices. (2) Inkling 2 Mini joined as a New-models row at $15 (docs note \"Qwen 4 Max, Tencent Hy4 Flash and Inkling 2 Mini start at $15\") -> new pattern \"inkling 2 mini\" = 10/15 = 0.667, placed before the \"inkling 2\" exclude; the exclude stays so AA labels such as \"Inkling 2 Small\" (previously on AA, never in the plan, now gone from the plan widget too) and any plain \"Inkling 2\" remain at AA list price. The models widget now reads \"GOAT plan 76 / All plans 107 / Deals 3 / Free 2\" = 74 paid + 2 free: the free rows are Flint and Glyph Cluster (Flint newly listed free; Inkling 2 Small gone) -> NO patterns, stay at AA list price. MiniMax M3's -50% / 2x-usage deal is still on the page (docs widget badge \"-50%\", plan table monthly credits $47, pricing page effective-usage row $47 on GOAT, pricing-limits deal card \"minimax-m3-2x-usage\") and NO end date is stated anywhere on the fetched deal card -> promo kept at 10/47 = 0.213 with endsAt null (changed from the previously stored 2026-11-30, which no fetched page supports); same value as its pattern. The \"minimax m3.1 flash\" -> 0.5 ordering-guard promo stays first in promos (AA's \"MiniMax-M3.1-Flash\" matchKey \"minimaxm31flash\" contains \"minimaxm3\"). Boosted allowances deepseek-v4.1-flash / glm-5.3-flash / ling-3.1-flash / ling-3.1-flash-1019 at $100 and glm-5.3 at $70 are baked into the pattern values (docs deals section states no end dates; glm-5.3-flash only says \"while capacity lasts\") with no promo entries. All other nameIncludes values recompute to the same numbers as the previous review, verified row by row against the docs per-model tables: $100 DeepSeek V4.1 Flash, GLM-5.3 Flash, Ling 3.1 Flash, Ling 3.1 Flash 1019 -> 0.1; $70 GLM-5.2, Tencent Hy3, Qwen 3.8 27B, GLM-5.3 -> 0.143; $60 DeepSeek V4 Flash, DeepSeek V4.1 Flash Fast, Kimi K2.7 Code -> 0.167; $50 LongCat 2.0 -> 0.2; $47 MiniMax M3 -> 0.213; $40 Gemini 3.8 Flash, Gemini 3.7 Flash -> 0.25; $33 Qwen 3.7 Max, Qwen 3.7 Plus, Qwen 3.6 Plus -> 0.303; $15 Qwen 4 Max, Tencent Hy4 Flash, Inkling 2 Mini -> 0.667; $10 Claude Sonnet 5.5 and MiMo V2.6 Pro UltraSpeed -> 1; everything else $20 -> 0.5 (manualRatio/defaultRule stay 10/20 = 0.5, still the most common allowance). Excludes kept ahead of the family patterns: \"quasar\", \"glm 5v turbo\", \"glm-5-turbo\", \"hy3-preview\", \"inkling 2\". Zero-hit patterns kept intentionally because the plan model is not on AA yet: glm-5.3 flashx, glm-5.2 fast, qwen 3.8 max prime, qwen 3.8 omni flash, qwen 3.7 flash, kimi k2.7 code highspeed, mimo v2.6 pro ultraspeed, deepseek v4.1 flash fast, deepseek v4.1 flash ultrafast, deepseek v4 flash fast, muse spark 1.3/1.2 contributor, hy4 preview, hy4 flash (AA listed no Hy4 Flash variant at the previous review), ornith 1.5 122b; \"jev\" hits AA's Jev 1.14 label (dated snapshot of the plan's Jev / Jev 1.14.0 models, both $20 -> 0.5); \"qwen 3.8 flash\" hits AA's Qwen3.8-Flash-Next label and \"mistral large 4\" hits AA's Mistral Large 4 plus the earlier Mistral Large 4 Preview label, all at $20 -> 0.5. AA's dated DeepSeek snapshots (V4 Flash 0420/0731, V4 Pro 0424/0813, V4.1 Flash 1017) are repriced by the same patterns as the plan's \"(latest)\"/base rows; effort-variant labels (\"(Max)\", \"(High)\") inherit their base model's pattern. The MiniMax M3 deal remained listed on November 29, 2026.",
-      "publishedAt": "2026-11-29T00:00:00.000Z"
+      "asOf": "2026-12-04",
+      "notes": "2026-12-04: Fee $10/mo confirmed at https://commandcode.ai/docs/plans/goat and https://commandcode.ai/pricing; added GLM-5.4 and SubQ Savant 1.4 at 0.667 ($10/$15), Inkling 2 Small at 0.5 ($10/$20, previously excluded by 'inkling 2'), and explicit 0.5 rules for Ergo 1.0, MiniMax M4, and Step 5 ($20/mo allowances that had only fallen to the default).",
+      "publishedAt": "2026-12-04T07:45:29.765Z"
     },
     {
       "id": "kimi-allegretto",
@@ -1474,7 +1516,7 @@
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.666667
+            "value": 0.333333
           }
         },
         {
@@ -1593,7 +1635,7 @@
           "match": "gemini 4 argon",
           "rule": {
             "type": "multiplier",
-            "value": 0.333333
+            "value": 0.666667
           }
         },
         {
@@ -1606,7 +1648,8 @@
         {
           "match": "hy4 flash",
           "rule": {
-            "type": "exclude"
+            "type": "multiplier",
+            "value": 0.2
           }
         },
         {
@@ -1630,20 +1673,10 @@
           }
         }
       ],
-      "promos": [
-        {
-          "match": "gemini 4 argon",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.166667
-          },
-          "reason": "Gemini 4 Argon 50% off limited-time offer with a stated end date: docs footnote \"The 50% discount applies through November 30, 2026\" on the Go Plus row (half-price tokens ~~$4.00~~ $2.00 / ~~$20.00~~ $10.00) with monthly limit $120 -> 50%-off tokens make the $120 limit buy $240 of list-price usage, 40/240 = 0.166667; falls back to the 0.333333 base pattern (40/120) after the date",
-          "startsAt": null,
-          "endsAt": "2026-11-30"
-        }
-      ],
-      "asOf": "2026-11-25",
-      "notes": "$40/mo tier (opencode.ai/go pricing card \"Go Plus $40 per month\"; opencode.ai/docs/go plan table \"Go Plus $40/month - Higher usage limits across the models below\"), same lineup as Go. Re-verified against pages fetched 2026-11-25 (opencode.ai/go Included-models chart, 32 models = 28 paid + 4 free limited-time, and opencode.ai/docs/go). Changes since the 2026-11-16 review: (1) GLM-5.3's Go Plus monthly limit is now $400 (chart \"GLM-5.3 Go: $200; Go Plus: $400\") and the docs GLM-5.3 higher-limits footnote (\"Higher usage limits apply through November 22, 2026\") is gone -> pattern \"glm-5.3\" = 40/400 = 0.1 (was 0.333333 at the old $120 base); (2) LongCat appears only as paid \"LongCat 2.5\" (New, Limited regions; Go Plus $240) -> pattern renamed \"longcat-2.5\" = 40/240 = 0.166667, replacing \"longcat-2.0\", which is no longer in the plan and stays at AA list price; (3) MiMo-V2.5 and MiMo-V2.5-Pro left the lineup (chart and docs privacy table show only MiMo-V2.6-Pro / MiMo-V2.6-Flash) -> their patterns (0.666667 and 0.333333) are removed so those AA labels stay at AA list price. Free models get no pattern and stay at AA list price. Every other per-model monthly limit is unchanged, so nameIncludes values stay 40/that model's limit: $60 -> 0.666667 (11 models: Kimi K3.1 Pro, Kimi K3, Step 5 Preview, MiMo-V2.6-Pro, Qwen4 Max, Qwen3.8 Max, DeepSeek V4 Pro, Grok 4.7, GPT-6 Luna, GPT-5.6 Luna, Claude Haiku 5.5 - the most common allowance, so manualRatio/defaultRule stay 40/60 = 0.666667); $180 -> 0.222222 (GLM-5.3-Flash, GLM-5.2, Kimi K2.7 Code, MiniMax-M3, Qwen3.7 Plus); $120 -> 0.333333 (MiMo-V2.6-Flash, Muse Spark 1.3 Contributor, Muse Spark 1.2 Contributor, Hy4 preview, Gemini 4 Argon base); $240 -> 0.166667 (LongCat 2.5, Hy3, Hy4); $90 for Qwen3.8 Flash -> 0.444444; $80 for MiniMax M3.1 Flash -> 0.5; $200 for DeepSeek V4.1 Flash 1017 -> 0.2; $400 for GLM-5.3 -> 0.1. Gemini 4 Argon 50%-off offer still on the page with a stated end date (docs footnote \"The 50% discount applies through November 30, 2026\", monthly limit $120 -> promo 40/240 = 0.166667 while active, endsAt 2026-11-30, falling back to the 0.333333 base = 40/120). Excludes \"quasar\" and \"hy3-preview\" kept for the same reasons as on Go; zero-hit patterns kept: muse spark 1.3/1.2 contributor and hy4 preview (plan models AA does not list yet). The task's AA model-names file (aa-model-names.json) was unreadable this run (permission denied), so AA-name cross-checks for the new \"longcat-2.5\" pattern and the removed MiMo-V2.5 patterns could not be executed; pricing verified from the provider pages only."
+      "promos": [],
+      "asOf": "2026-12-04",
+      "notes": "2026-12-04 recheck at $40/mo fee: Gemini 4 Argon allowance $60/mo (40/60=0.666667, was 0.333333), Kimi K3.1 Pro $120/mo (40/120=0.333333, was 0.666667), Hy4 flash $200/mo (40/200=0.2, was excluded); removed the Gemini 4 Argon 50% promo because it ended 2026-11-30. Sources: https://opencode.ai/go, https://opencode.ai/docs/go — docs state the current agreement is valid through 2026-12-31.",
+      "publishedAt": "2026-12-04T07:45:29.765Z"
     },
     {
       "id": "google-ai-pro",
