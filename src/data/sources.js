@@ -2571,13 +2571,13 @@
           "match": "minimax m4",
           "rule": {
             "type": "multiplier",
-            "value": 0.392896
+            "value": 0.392839
           }
         }
       ],
-      "asOf": "2026-12-04",
-      "notes": "2026-12-04: Added MiniMax M4 at 0.392896× (fee $7.30 / monthly allowance $18.58) for the CN Go tier; source modeldial.com/en/subscriptions. Existing fee and M3.1 Flash rules unchanged.",
-      "publishedAt": "2026-12-04T10:29:11.473Z",
+      "asOf": "2026-12-05",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiniMax tier CN · Go. Monthly fee $7.298944. Per-model API-equivalent USD per month: MiniMax M4 $18.58, MiniMax M3.1 Flash $92.14. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-12-05T12:29:37.211Z",
       "builtin": true
     },
     {
@@ -2604,11 +2604,18 @@
             "type": "multiplier",
             "value": 0.064129
           }
+        },
+        {
+          "match": "minimax m4",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.318084
+          }
         }
       ],
-      "asOf": "2026-11-30",
-      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiniMax tier CN · Explore. Monthly fee $17.726007. Per-model API-equivalent USD per month: MiniMax M3.1 Flash $276.41. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
-      "publishedAt": "2026-11-30T08:45:05.945Z",
+      "asOf": "2026-12-05",
+      "notes": "As of 2026-12-05 (scrape 2026-11-30 profile), added MiniMax M4 at 0.318084 ($17.73 / $55.74 mo) from https://modeldial.com/en/subscriptions; M3.1 Flash rules and 0.064129 default unchanged (1 model unchanged).",
+      "publishedAt": "2026-12-05T12:29:37.211Z",
       "builtin": true
     },
     {
@@ -2640,13 +2647,13 @@
           "match": "minimax m4",
           "rule": {
             "type": "multiplier",
-            "value": 0.313344
+            "value": 0.31335
           }
         }
       ],
-      "asOf": "2026-12-04",
-      "notes": "2026-12-04: added MiniMax M4 at 0.313344x (monthlyUsd $222.95 vs fee $69.86) per modeldial.com/en/subscriptions; existing M3.1 rates and fee unchanged.",
-      "publishedAt": "2026-12-04T10:29:11.473Z",
+      "asOf": "2026-12-05",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, MiniMax tier CN · Build. Monthly fee $69.86132. Per-model API-equivalent USD per month: MiniMax M4 $222.95, MiniMax M3.1 Flash $1105.62. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-12-05T12:29:37.211Z",
       "builtin": true
     }
   ];
