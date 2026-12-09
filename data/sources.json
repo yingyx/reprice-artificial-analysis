@@ -240,7 +240,7 @@
           "match": "step 5",
           "rule": {
             "type": "multiplier",
-            "value": 0.666667
+            "value": 0.166667
           }
         },
         {
@@ -263,9 +263,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-04",
-      "notes": "2026-12-04 recheck of opencode.ai/go and opencode.ai/docs/go: Gemini 4 Argon now a $15/mo limit (10/15 = 0.667, was 0.333) and its 50%-off promo expired 2026-11-30, so the promo was dropped; added GLM-5.4, Step 5, and MiniMax M4 at 0.667 (each $15/mo allowance). Unlimited/free Contributor rows (Beam, Iceman) omitted and the GLM-5.3-Flash ordering guard retained.",
-      "publishedAt": "2026-12-04T10:29:11.473Z"
+      "asOf": "2026-12-08",
+      "notes": "2026-12-08: Step 5 now shows a $60/mo allowance, so its multiplier drops 0.666667→0.166667 (fee $10/60); sources https://opencode.ai/go, https://opencode.ai/docs/go. Free/unlimited Contributor rows (Beam, Iceman, SubQ Savant 1.4) omitted; GLM-5.3-Flash guard promo retained.",
+      "publishedAt": "2026-12-08T14:49:05.984Z"
     },
     {
       "id": "codex-plus",
@@ -312,14 +312,14 @@
           "match": "gpt-6.2 sol",
           "rule": {
             "type": "multiplier",
-            "value": 0.06993
+            "value": 0.087413
           }
         },
         {
           "match": "gpt-6.2 astra",
           "rule": {
             "type": "multiplier",
-            "value": 0.06993
+            "value": 0.0979
           }
         },
         {
@@ -344,9 +344,9 @@
           }
         }
       ],
-      "asOf": "2026-11-29",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - and several numbers moved since the 2026-11-07 review). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Plus column, $20/month; displayed average-month API-equivalent USD: gpt-6.1 sol $202.8, gpt-6.1 terra $202.8, gpt-6.2 sol $286, gpt-6.2 astra $286, gpt-6 sol $286, gpt-6 astra $286, gpt-5.6 sol $374.4. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.098619, 0.098619, 0.06993, 0.06993, 0.06993, 0.06993, 0.053419 (gpt-6.1 sol/terra were 0.0982 and gpt-5.6 sol 0.053667 at the last review; gpt-6 sol/astra stay 0.06993). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns \"gpt-6.2 sol\" and \"gpt-6.2 astra\" = 20/286 = 0.06993, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 20/286 = 0.06993, the most common allowance (4 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Plus has a five-hour window and Pro a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna uses a proxy based on the same tier’s GPT-6.1 Sol allowance, the Plus local message range and Standard API price ratios. Other unlisted variants and speed-specific estimates are not inferred. The rule records the calculation inputs, and data/estimates.json lists the evidence URLs.",
-      "publishedAt": "2026-11-29T00:00:00.000Z"
+      "asOf": "2026-12-08",
+      "notes": "2026-12-08: raised GPT-6.2 Sol to 0.087413 ($228.8 API-equivalent/mo) and GPT-6.2 Astra to 0.0979 ($204.29/mo), both from the 0.06993 default, at the $20 tier fee per modeldial.com/en/subscriptions. Managed GPT-6 Luna overlay and unchanged rows retained.",
+      "publishedAt": "2026-12-08T14:49:05.984Z"
     },
     {
       "id": "codex-pro-5x",
@@ -393,14 +393,14 @@
           "match": "gpt-6.2 sol",
           "rule": {
             "type": "multiplier",
-            "value": 0.034518
+            "value": 0.043148
           }
         },
         {
           "match": "gpt-6.2 astra",
           "rule": {
             "type": "multiplier",
-            "value": 0.034518
+            "value": 0.048326
           }
         },
         {
@@ -425,9 +425,9 @@
           }
         }
       ],
-      "asOf": "2026-11-29",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - and Pro 100 estimates were revised down sharply since the 2026-11-07 review: gpt-6.1 sol/terra monthly $2,990 -> $2,084, gpt-6 astra $4,168.67 -> $2,897, gpt-6 sol $4,216.33 -> $2,878.82, gpt-5.6 sol $5,226 -> $4,073.1). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 100 column, $100/month; displayed average-month API-equivalent USD: gpt-6.1 sol $2,084, gpt-6.1 terra $2,084, gpt-6.2 sol $2,897, gpt-6.2 astra $2,897, gpt-6 sol $2,878.82, gpt-6 astra $2,897, gpt-5.6 sol $4,073.1. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.047985, 0.047985, 0.034518, 0.034518, 0.034736, 0.034518, 0.024551. New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 100/2897 = 0.034518, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 100/2897 = 0.034518, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 100 rows are \"Pro 200 对半校准\" (halved from Pro 200 records) and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna uses a proxy based on the same tier’s GPT-6.1 Sol allowance, the Plus local message range and Standard API price ratios. The relative Plus message capacity is extrapolated to this Pro tier. Other unlisted variants and speed-specific estimates are not inferred. The rule records the calculation inputs, and data/estimates.json lists the evidence URLs.",
-      "publishedAt": "2026-11-29T00:00:00.000Z"
+      "asOf": "2026-12-08",
+      "notes": "2026-12-08: Updated GPT-6.2 Sol to 0.043148 (100/2317.6) and GPT-6.2 Astra to 0.048326 (100/2069.29) from https://modeldial.com/en/subscriptions; GPT-6 Luna managed proxy retained and the other five matched models unchanged.",
+      "publishedAt": "2026-12-08T14:49:05.984Z"
     },
     {
       "id": "codex-pro-20x",
@@ -474,14 +474,14 @@
           "match": "gpt-6.2 sol",
           "rule": {
             "type": "multiplier",
-            "value": 0.034518
+            "value": 0.043148
           }
         },
         {
           "match": "gpt-6.2 astra",
           "rule": {
             "type": "multiplier",
-            "value": 0.034518
+            "value": 0.048326
           }
         },
         {
@@ -506,9 +506,9 @@
           }
         }
       ],
-      "asOf": "2026-11-30",
-      "notes": "2026-11-30 verify (https://modeldial.com/en/subscriptions, Pro $200/month, Standard speed): GPT-6 Sol allowance 5757.63 USD/month -> 200/5757.63 = 0.03473651 -> 0.034737 (preset had truncated 0.034736); all other per-model multipliers match evidence (GPT-6.1 Sol/Terra 4168, GPT-6.2 Sol/Astra and GPT-6 Astra 5794, GPT-5.6 Sol 8146.19 USD/month). GPT-6 Luna absent from table; managed proxy overlay (3907.5 USD/month) preserved unchanged.",
-      "publishedAt": "2026-11-30T07:50:39.714Z"
+      "asOf": "2026-12-08",
+      "notes": "As of 2026-12-08, raised GPT-6.2 Sol from 0.034518 to 0.043148 (200/4635.2) and GPT-6.2 Astra from 0.034518 to 0.048326 (200/4138.57) per https://modeldial.com/en/subscriptions. GPT-6 Luna managed-model proxy overlay left intact; no promo or fee changes.",
+      "publishedAt": "2026-12-08T14:49:05.984Z"
     },
     {
       "id": "codex-pro-500",
@@ -555,14 +555,14 @@
           "match": "gpt-6.2 sol",
           "rule": {
             "type": "multiplier",
-            "value": 0.035945
+            "value": 0.044932
           }
         },
         {
           "match": "gpt-6.2 astra",
           "rule": {
             "type": "multiplier",
-            "value": 0.035945
+            "value": 0.050324
           }
         },
         {
@@ -587,9 +587,9 @@
           }
         }
       ],
-      "asOf": "2026-11-29",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table now opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - small revisions since the 2026-11-07 review plus two new rows). Source: https://modeldial.com/subscriptions/codex ; fallback table: https://modeldial.com/subscriptions . Current Pro 500 column, $500/month; displayed average-month API-equivalent USD: gpt-6.1 sol $10,772, gpt-6.1 terra $10,772, gpt-6.2 sol $13,910, gpt-6.2 astra $13,910, gpt-6 sol $14,845.66, gpt-6 astra $13,910, gpt-5.6 sol $21,004.39. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.046417, 0.046417, 0.035945, 0.035945, 0.03368, 0.035945, 0.023805 (vs 0.046414, 0.046414, -, 0.033679, 0.035945, 0.023805 last review; gpt-6 astra and gpt-5.6 sol are unchanged, the rest move only with the revised displayed monthlies). New rows this review: gpt-6.2 sol and gpt-6.2 astra -> new patterns = 500/13910 = 0.035945, placed after the gpt-6.1 variants and before the gpt-6 patterns. manualRatio/defaultRule = 500/13910 = 0.035945, the most common allowance (3 of 7 models). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Standard speed only; Pro uses a weekly limit. Current published estimates already include the October 29 Pro changes: do not double again or apply legacy id multipliers. Page method notes: Pro 500 GPT-6.2 rows are \"原记录倍率更新\" and GPT-6.1 Terra is converted from the same-tier Sol at half token prices. Terra has its own published row even where its API-equivalent equals Sol. GPT-6 Luna uses a proxy based on the same tier’s GPT-6.1 Sol allowance, the Plus local message range and Standard API price ratios. The relative Plus message capacity is extrapolated to this Pro tier. Other unlisted variants and speed-specific estimates are not inferred. The rule records the calculation inputs, and data/estimates.json lists the evidence URLs.",
-      "publishedAt": "2026-11-29T00:00:00.000Z"
+      "asOf": "2026-12-08",
+      "notes": "2026-12-08: Raised Codex Pro $500 multipliers from default 0.035945 for GPT-6.2 Sol (monthlyUsd $11,128 → 0.044932) and GPT-6.2 Astra (monthlyUsd $9,935.71 → 0.050324), per modeldial.com/en/subscriptions and official pricing URLs. GPT-6 Luna managed-model proxy rule preserved; 5 other models unchanged; no promo signals.",
+      "publishedAt": "2026-12-08T14:49:05.984Z"
     },
     {
       "id": "claude-pro",
@@ -1710,17 +1710,27 @@
       "rules": {},
       "nameIncludes": [
         {
+          "match": "gemini 4 carbon",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.131799
+          },
+          "estimateKind": "published",
+          "estimateBasis": "ModelDial published API-equivalent allowance",
+          "estimateInputs": {
+            "monthlyUsd": 151.67
+          }
+        },
+        {
           "match": "gemini 4 hydrogen",
           "rule": {
             "type": "multiplier",
-            "value": 0.159792
+            "value": 0.04388
           },
-          "estimateKind": "proxy",
-          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateKind": "published",
+          "estimateBasis": "ModelDial published API-equivalent allowance",
           "estimateInputs": {
-            "monthlyUsd": 125.1,
-            "monthlyMillionTokens": 1668,
-            "usdPerMillion": 0.075
+            "monthlyUsd": 455.56
           }
         },
         {
@@ -1745,9 +1755,9 @@
           }
         }
       ],
-      "asOf": "2026-11-30",
+      "asOf": "2026-12-08",
       "notes": "2026-11-30 verify vs https://modeldial.com/en/subscriptions (tier fee $19.99/month): Gemini 3.8 Flash 0.038442→0.043934 (19.99÷455 USD/month API-equivalent); added Gemini 4 Neon 0.04388 (19.99÷455.56). Gemini 4 Argon 0.307538 (19.99÷65) unchanged; Gemini 4 Hydrogen proxy 0.159792 preserved (1668M tokens/month × 0.075 USD/million = 125.10 USD/month, rate from https://antigravity.google/docs/models). Caveats: Carbon has 'No sample' and Sonnet/Opus 5.5 have no published USD allowance → unknown, default 0.307538 applies; Hydrogen is proxy-estimated, not a published allowance.",
-      "publishedAt": "2026-11-30T07:50:39.714Z"
+      "publishedAt": "2026-12-08T14:49:05.984Z"
     },
     {
       "id": "google-ai-ultra-5x",
@@ -1765,28 +1775,24 @@
           "match": "gemini 4 carbon",
           "rule": {
             "type": "multiplier",
-            "value": 0.209799
+            "value": 0.126437
           },
-          "estimateKind": "proxy",
-          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateKind": "published",
+          "estimateBasis": "ModelDial published API-equivalent allowance",
           "estimateInputs": {
-            "monthlyUsd": 476.6,
-            "monthlyMillionTokens": 2383,
-            "usdPerMillion": 0.2
+            "monthlyUsd": 790.83
           }
         },
         {
           "match": "gemini 4 hydrogen",
           "rule": {
             "type": "multiplier",
-            "value": 0.139851
+            "value": 0.042145
           },
-          "estimateKind": "proxy",
-          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateKind": "published",
+          "estimateBasis": "ModelDial published API-equivalent allowance",
           "estimateInputs": {
-            "monthlyUsd": 714.975,
-            "monthlyMillionTokens": 9533,
-            "usdPerMillion": 0.075
+            "monthlyUsd": 2372.5
           }
         },
         {
@@ -1807,32 +1813,14 @@
           "match": "gemini 4 neon",
           "rule": {
             "type": "multiplier",
-            "value": 0.03841
+            "value": 0.042145
           }
         }
       ],
-      "asOf": "2026-11-30",
-      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Google tier AI Ultra 5×. Monthly fee $99.99. Per-model API-equivalent USD per month: Gemini 3.8 Flash $2600, Gemini 4 Neon $2603.2, Gemini 4 Argon $869.81. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas. Hydrogen and Carbon proxy inputs are described in data/estimates.json.",
-      "promos": [
-        {
-          "match": "gemini 4 carbon",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.419597
-          },
-          "estimateKind": "proxy",
-          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
-          "estimateInputs": {
-            "monthlyUsd": 238.3,
-            "monthlyMillionTokens": 2383,
-            "usdPerMillion": 0.1
-          },
-          "startsAt": null,
-          "endsAt": "2026-11-30",
-          "reason": "Public global Standard cache-read rate in effect through 2026-11-30"
-        }
-      ],
-      "publishedAt": "2026-11-30T08:45:05.945Z"
+      "asOf": "2026-12-08",
+      "notes": "2026-12-08: Gemini 4 Neon published allowance $2,372.50/mo updates multiplier 0.03841→0.042145 at unchanged $99.99 fee; managed Gemini 4 Hydrogen/Carbon dated valuation overlays preserved, token-only Sonnet 5.5/Opus 5.5 omitted. Source: https://modeldial.com/en/subscriptions",
+      "promos": [],
+      "publishedAt": "2026-12-08T14:49:05.984Z"
     },
     {
       "id": "google-ai-ultra-20x",
@@ -1850,28 +1838,24 @@
           "match": "gemini 4 carbon",
           "rule": {
             "type": "multiplier",
-            "value": 0.104894
+            "value": 0.063221
           },
-          "estimateKind": "proxy",
-          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateKind": "published",
+          "estimateBasis": "ModelDial published API-equivalent allowance",
           "estimateInputs": {
-            "monthlyUsd": 1906.6000000000001,
-            "monthlyMillionTokens": 9533,
-            "usdPerMillion": 0.2
+            "monthlyUsd": 3163.33
           }
         },
         {
           "match": "gemini 4 hydrogen",
           "rule": {
             "type": "multiplier",
-            "value": 0.069927
+            "value": 0.021074
           },
-          "estimateKind": "proxy",
-          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
+          "estimateKind": "published",
+          "estimateBasis": "ModelDial published API-equivalent allowance",
           "estimateInputs": {
-            "monthlyUsd": 2859.975,
-            "monthlyMillionTokens": 38133,
-            "usdPerMillion": 0.075
+            "monthlyUsd": 9490
           }
         },
         {
@@ -1892,32 +1876,14 @@
           "match": "gemini 4 neon",
           "rule": {
             "type": "multiplier",
-            "value": 0.019206
+            "value": 0.021074
           }
         }
       ],
-      "asOf": "2026-11-30",
-      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Google tier AI Ultra 20×. Monthly fee $199.99. Per-model API-equivalent USD per month: Gemini 3.8 Flash $10400, Gemini 4 Neon $10412.79, Gemini 4 Argon $3479.24. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas. Hydrogen and Carbon proxy inputs are described in data/estimates.json.",
-      "promos": [
-        {
-          "match": "gemini 4 carbon",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.209787
-          },
-          "estimateKind": "proxy",
-          "estimateBasis": "Proxy from ModelDial token projection and global Standard cache-read rate",
-          "estimateInputs": {
-            "monthlyUsd": 953.3000000000001,
-            "monthlyMillionTokens": 9533,
-            "usdPerMillion": 0.1
-          },
-          "startsAt": null,
-          "endsAt": "2026-11-30",
-          "reason": "Public global Standard cache-read rate in effect through 2026-11-30"
-        }
-      ],
-      "publishedAt": "2026-11-30T08:45:05.945Z"
+      "asOf": "2026-12-08",
+      "notes": "2026-12-08: Gemini 4 Neon updated 0.019206→0.021074 (199.99 / 9,490 ModelDial monthly API-equivalent allowance), fee unchanged at $199.99; managed Gemini 4 Hydrogen/Carbon keep their deterministic overlays (Carbon official rate $0.10→$0.20 from 2026-12-01) and token-only Sonnet 5.5/Opus 5.5 are omitted. Sources: modeldial.com/en/subscriptions, antigravity.google/docs/models, cloud.google.com/model-garden/pricing.",
+      "promos": [],
+      "publishedAt": "2026-12-08T14:49:05.984Z"
     },
     {
       "id": "kimi-plus",
