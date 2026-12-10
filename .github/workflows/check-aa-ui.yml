@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 78
+    timeout-minutes: 82
     permissions:
       actions: read
       contents: read
@@ -172,7 +172,7 @@ jobs:
       - name: Verify and export the repair
         id: validate
         if: steps.gate.outputs.ready == 'true'
-        timeout-minutes: 20
+        timeout-minutes: 24
         run: |
           allowed=(src/content/extract.js src/content/chart-integration.js)
           git diff --quiet HEAD -- . ':(exclude)src/content/extract.js' ':(exclude)src/content/chart-integration.js'
@@ -185,10 +185,22 @@ jobs:
           npm test
           export AA_UI_TARGET_FILE=dist/aa-ui/target.json
           verify_scan() {
-            local out="$1" limit="$2" result=0
+            local out="$1" limit="$2" retry_limit="${3:-}" result=0
             AA_UI_ARTIFACTS="$out" timeout --kill-after=10s "$limit" npm run check:aa-ui || result=$?
-            if (( result > 1 )); then return "$result"; fi
-            node scripts/check-aa-ui-repair.js verify dist/aa-ui "$out" "$AA_UI_TARGET_FILE" | tee -a "$GITHUB_STEP_SUMMARY"
+            if (( result > 2 )); then return "$result"; fi
+            if (( result <= 1 )) && node scripts/check-aa-ui-repair.js verify dist/aa-ui "$out" "$AA_UI_TARGET_FILE" | tee -a "$GITHUB_STEP_SUMMARY"; then
+              return 0
+            fi
+            if [[ -z "$retry_limit" || ! -f "$out/report.json" ]]; then
+              return 1
+            fi
+            local scope_file="$out-retry-scope.json" retry_out="$out-retry" retry_result=0
+            if [[ "$(node scripts/check-aa-ui-repair.js retry-report dist/aa-ui "$out" "$AA_UI_TARGET_FILE" "$scope_file")" != true ]]; then
+              return 1
+            fi
+            AA_UI_FULL_SCAN= AA_UI_RETRY_FILE="$scope_file" AA_UI_ARTIFACTS="$retry_out" timeout --kill-after=10s "$retry_limit" npm run check:aa-ui || retry_result=$?
+            if (( retry_result > 1 )); then return "$retry_result"; fi
+            node scripts/check-aa-ui-repair.js verify dist/aa-ui "$out" "$AA_UI_TARGET_FILE" "$retry_out" | tee -a "$GITHUB_STEP_SUMMARY"
           }
           set -o pipefail
           if ! verify_scan dist/aa-ui/after-target 6m; then
@@ -196,7 +208,7 @@ jobs:
             exit 1
           fi
           full=$(node scripts/check-aa-ui-repair.js needs-full)
-          if [[ "$full" == true ]] && ! AA_UI_FULL_SCAN=true verify_scan dist/aa-ui/after-full 11m; then
+          if [[ "$full" == true ]] && ! AA_UI_FULL_SCAN=true verify_scan dist/aa-ui/after-full 11m 5m; then
             echo 'Repair verification failed on the full scan.' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi

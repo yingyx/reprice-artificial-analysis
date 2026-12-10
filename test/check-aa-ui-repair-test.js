@@ -1,8 +1,12 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const {
-  DEFAULT_PR_TITLE, sanitizePrTitle, extractPrTitle, nativeGeometry
+  DEFAULT_PR_TITLE, sanitizePrTitle, extractPrTitle, nativeGeometry,
+  verify, buildAfterRetryReport
 } = require('../scripts/check-aa-ui-repair');
 
 // Conventional Commit title sanitization & extraction
@@ -62,5 +66,96 @@ const brokenHtml = makeSvg(
   [['m1', 100, 300], ['m2', 220, 200], ['m3', 500, 100]]
 );
 assert.equal(nativeGeometry(brokenHtml, ['Cost per Task (USD, Log Scale)', 'Score']), null, 'nonlinear interior ticks still rejected');
+
+// After-full targeted retry handles flaky charts without masking genuine regressions
+const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aa-ui-repair-test-'));
+try {
+  const write = (rel, data) => {
+    const file = path.join(tmpRoot, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(data, null, 2));
+    return file;
+  };
+  const intelId = '/evaluations/artificial-analysis-intelligence-index | Intelligence Index vs. Cost per Task | 1';
+  const harveyId = '/evaluations/harvey-lab-aa | Score vs. Cost per Task | 1';
+  const cyberId = '/evaluations/cwe-bench-aa | Score vs. Cost per Task | 1';
+  const makeChart = (chart, status, stage, extra = {}) => ({
+    chart, status, stage, anchor: chart.split(' | ')[0].slice(1), title: 'T', axes: ['Cost per Task (USD)', 'Score'], ...extra
+  });
+  write('before/confirmed.json', [harveyId, cyberId]);
+  write('before/initial/report.json', {
+    status: 'regression', discovery: {}, pages: [
+      { route: '/evaluations/artificial-analysis-intelligence-index', issues: [] },
+      { route: '/evaluations/harvey-lab-aa', issues: [] },
+      { route: '/evaluations/cwe-bench-aa', issues: [] }
+    ],
+    charts: [
+      makeChart(intelId, 'regression', 'repricing'),
+      makeChart(harveyId, 'regression', 'mount'),
+      makeChart(cyberId, 'regression', 'repricing')
+    ]
+  });
+  write('before/retry/report.json', {
+    status: 'regression', discovery: {}, pages: [
+      { route: '/evaluations/artificial-analysis-intelligence-index', issues: [] },
+      { route: '/evaluations/harvey-lab-aa', issues: [] },
+      { route: '/evaluations/cwe-bench-aa', issues: [] }
+    ],
+    charts: [
+      makeChart(intelId, 'pass', 'complete'),
+      makeChart(harveyId, 'regression', 'mount'),
+      makeChart(cyberId, 'regression', 'repricing')
+    ]
+  });
+  const targetFile = write('before/target.json', {
+    target: 1,
+    occurrences: 1,
+    evidence: [{ chart: harveyId }]
+  });
+  write('after-full/report.json', {
+    status: 'regression', discovery: {}, pages: [
+      { route: '/evaluations/artificial-analysis-intelligence-index', issues: [] },
+      { route: '/evaluations/harvey-lab-aa', issues: [] },
+      { route: '/evaluations/cwe-bench-aa', issues: [] }
+    ],
+    charts: [
+      makeChart(intelId, 'regression', 'repricing'),
+      makeChart(harveyId, 'pass', 'complete', { verifiedCoordinates: true }),
+      makeChart(cyberId, 'regression', 'repricing')
+    ]
+  });
+  assert.throws(() => verify(path.join(tmpRoot, 'before'), path.join(tmpRoot, 'after-full'), targetFile),
+    /previously passing chart failed/);
+  const retryScope = buildAfterRetryReport(path.join(tmpRoot, 'before'), path.join(tmpRoot, 'after-full'), targetFile);
+  assert.deepEqual(retryScope, { pages: [], charts: [{ chart: intelId, status: 'regression' }] },
+    'retry scope only includes the newly failing chart, not pre-existing regressions');
+  write('after-full-retry-pass/report.json', {
+    status: 'pass', discovery: {},
+    scope: ['/evaluations/artificial-analysis-intelligence-index'],
+    pages: [{ route: '/evaluations/artificial-analysis-intelligence-index', issues: [] }],
+    charts: [makeChart(intelId, 'pass', 'complete')]
+  });
+  const passed = verify(
+    path.join(tmpRoot, 'before'),
+    path.join(tmpRoot, 'after-full'),
+    targetFile,
+    path.join(tmpRoot, 'after-full-retry-pass')
+  );
+  assert.deepEqual(passed, { fixed: 1, remaining: 1 });
+  write('after-full-retry-fail/report.json', {
+    status: 'regression', discovery: {},
+    scope: ['/evaluations/artificial-analysis-intelligence-index'],
+    pages: [{ route: '/evaluations/artificial-analysis-intelligence-index', issues: [] }],
+    charts: [makeChart(intelId, 'regression', 'repricing')]
+  });
+  assert.throws(() => verify(
+    path.join(tmpRoot, 'before'),
+    path.join(tmpRoot, 'after-full'),
+    targetFile,
+    path.join(tmpRoot, 'after-full-retry-fail')
+  ), /previously passing chart failed/);
+} finally {
+  fs.rmSync(tmpRoot, { recursive: true, force: true });
+}
 
 console.log('AA UI repair tests passed');

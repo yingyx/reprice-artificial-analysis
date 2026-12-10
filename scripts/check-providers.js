@@ -136,6 +136,20 @@ function buildAgentTask(record) {
   if (table?.models) {
     for (const [key, row] of Object.entries(table.models)) {
       const calc = calcs[key];
+      const isManaged = managedKeys.has(modelKey(row.model));
+      if (isManaged) {
+        if (calc) {
+          changes.push({
+            action: 'info',
+            managedByEstimator: true,
+            model: row.model,
+            period: row.period,
+            monthlyUsd: calc.monthlyUsd,
+            multiplier: calc.multiplier
+          });
+        }
+        continue;
+      }
       if (calc) {
         const same = calc.currentMultiplier != null && !calc.currentRule &&
           Math.abs(calc.multiplier - calc.currentMultiplier) <= MULTIPLIER_TOLERANCE;
@@ -149,7 +163,7 @@ function buildAgentTask(record) {
             ...calc
           });
         }
-      } else if (!managedKeys.has(modelKey(row.model))) {
+      } else {
         const hit = matchPatternRule(profile, row.model);
         changes.push({
           action: 'info',
@@ -163,13 +177,14 @@ function buildAgentTask(record) {
     }
   }
   const additional = (evidence.additional || []).filter(page => page.signals?.length);
+  const nonManagedChanges = changes.filter(item => !item.managedByEstimator);
   const changeTokens = new Set([
-    ...changes.flatMap(item => familyTokens(item.model)),
-    ...changes.flatMap(item => familyTokens(item.matchedPattern)),
+    ...nonManagedChanges.flatMap(item => familyTokens(item.model)),
+    ...nonManagedChanges.flatMap(item => familyTokens(item.matchedPattern)),
     ...(profile?.promos || []).flatMap(promo => familyTokens(promo.match)),
     ...additional.flatMap(page => page.signals.flatMap(familyTokens))
   ]);
-  const matchedPatterns = new Set(changes.map(item => item.matchedPattern).filter(Boolean));
+  const matchedPatterns = new Set(nonManagedChanges.map(item => item.matchedPattern).filter(Boolean));
   const relatedPatterns = (profile?.nameIncludes || []).filter(entry =>
     matchedPatterns.has(entry.match) ||
     entry.rule?.type === 'exclude' ||
@@ -277,15 +292,16 @@ async function prepare({ providers, sources, checkpoints = {}, pending = {}, for
     const relevantDate = now.slice(0, 10);
     const effectiveRates = Object.values(dependencies?.parsed?.rates || {}).flat()
       .filter(rate => (!rate.startsAt || rate.startsAt <= relevantDate) && (!rate.endsAt || relevantDate <= rate.endsAt));
+    const activeProfile = calculated || estimatedProfile;
     return {
       id, group: provider.group, version: profileHash(profile), agentFingerprint: fingerprint, needsAgent,
       verified, estimateComplete: !managed.length || estimate.complete, estimateChanged: estimate.changed,
       quoteChanged: !!calculated && calculated !== estimatedProfile,
       evidenceFingerprint: ready ? hash([table.fee, table.currency, inputRows, table.requests, table.offers, additional,
         dependencies?.parsed, effectiveRates]) : null,
-      profile: calculated || estimatedProfile,
+      profile: activeProfile,
       evidence: {
-        provider, table, calculations: allowanceCalculations(table, profile), additional,
+        provider, table, calculations: allowanceCalculations(table, activeProfile), additional,
         official: dependencies?.parsed, officialUrls: optional[provider.group]?.urls,
         errors: [...errors, ...(dependencies?.errors || [])], brief, runStartedAt: now
       }

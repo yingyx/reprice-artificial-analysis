@@ -29,8 +29,10 @@ async function scanScope() {
     const target = JSON.parse(await fs.readFile(process.env.AA_UI_TARGET_FILE, 'utf8'));
     for (const chart of target.evidence) selectedCharts.add(chart.chart);
     if (!selectedCharts.size) throw new Error('Repair target contains no charts');
-    return process.env.AA_UI_FULL_SCAN === 'true' ? null :
-      new Map([...selectedCharts].map(chart => [chartRoute(chart), null]));
+    if (!process.env.AA_UI_RETRY_FILE) {
+      return process.env.AA_UI_FULL_SCAN === 'true' ? null :
+        new Map([...selectedCharts].map(chart => [chartRoute(chart), null]));
+    }
   }
   if (!process.env.AA_UI_RETRY_FILE) return null;
   const report = JSON.parse(await fs.readFile(process.env.AA_UI_RETRY_FILE, 'utf8'));

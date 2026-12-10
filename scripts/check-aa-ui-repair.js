@@ -203,36 +203,46 @@ function uniqueNativeCharts(charts) {
   return byNative;
 }
 
-function verify(before, afterDir, targetFile) {
+function mergeAfterRetry(after, afterRetry) {
+  if (!afterRetry) return after;
+  const pageByRoute = new Map((after.pages || []).map(page => [page.route, page]));
+  for (const page of afterRetry.pages || []) pageByRoute.set(page.route, page);
+  const chartById = new Map((after.charts || []).map(chart => [chart.chart, chart]));
+  for (const chart of afterRetry.charts || []) chartById.set(chart.chart, chart);
+  const pages = [...pageByRoute.values()];
+  const charts = [...chartById.values()];
+  const discovery = after.discovery?.error ? after.discovery : (afterRetry.discovery?.error ? afterRetry.discovery : (after.discovery || {}));
+  let status;
+  if (after.status === 'error' || afterRetry.status === 'error' || after.error || afterRetry.error) {
+    status = 'error';
+  } else if (discovery.error || pages.some(page => page.issues.length) || charts.some(chart => chart.status === 'site-unavailable')) {
+    status = 'site-unavailable';
+  } else if (charts.some(chart => chart.status === 'regression')) {
+    status = 'regression';
+  } else {
+    status = 'pass';
+  }
+  return { ...after, status, discovery, pages, charts };
+}
+
+function loadVerificationContext(before, after, targetFile) {
   const { retry, groups } = readBaseline(before);
-  const after = readJson(afterDir, 'report.json');
   const target = JSON.parse(fs.readFileSync(targetFile, 'utf8'));
   const selected = groups[target?.target - 1];
   if (!selected || selected.length !== target.evidence?.length ||
       selected.some((chart, index) => chart.chart !== target.evidence[index].chart)) {
     throw new Error('The selected repair target does not match a confirmed failure group.');
   }
-  if (!['pass', 'regression'].includes(after.status) || after.discovery.error ||
-      after.pages.some(page => page.issues.length) ||
-      after.charts.some(chart => !['pass', 'regression'].includes(chart.status))) {
-    throw new Error('The after-scan could not inspect all discovered pages and charts.');
-  }
-
   const baseline = new Map(readJson(before, 'initial/report.json').charts.map(chart => [chart.chart, chart]));
   for (const chart of retry.charts) {
     if (chart.status !== 'site-unavailable' || !baseline.has(chart.chart)) baseline.set(chart.chart, chart);
   }
   const scope = after.scope && new Set(after.scope);
-  if (scope && (selected.some(chart => !scope.has(chartRoute(chart.chart))) ||
-      after.pages.length !== scope.size || after.pages.some(page => !scope.has(page.route)))) {
-    throw new Error('The after-scan did not cover all selected routes.');
-  }
   const baselineCharts = [...baseline.values()].filter(chart => !scope || scope.has(chartRoute(chart.chart)));
-
-  const afterById = new Map(after.charts.map(chart => [chart.chart, chart]));
+  const afterById = new Map((after.charts || []).map(chart => [chart.chart, chart]));
   const beforeById = new Map(baselineCharts.map(chart => [chart.chart, chart]));
   const beforeByNative = uniqueNativeCharts(baselineCharts);
-  const afterByNative = uniqueNativeCharts(after.charts);
+  const afterByNative = uniqueNativeCharts(after.charts || []);
   const paired = new Map();
   for (const chart of baselineCharts) {
     let observed = afterById.get(chart.chart);
@@ -243,6 +253,66 @@ function verify(before, afterDir, targetFile) {
       if (beforeByNative.get(key) === chart && sameNative && !beforeById.has(sameNative.chart)) observed = sameNative;
     }
     if (observed) paired.set(chart.chart, observed);
+  }
+  return { selected, scope, baselineCharts, paired };
+}
+
+function buildAfterRetryReport(before, afterDir, targetFile) {
+  const after = readJson(afterDir, 'report.json');
+  if (after.status === 'error' || after.discovery?.error) return null;
+  const { selected, baselineCharts, paired } = loadVerificationContext(before, after, targetFile);
+  const retryRoutes = new Set((after.pages || []).filter(page => page.issues.length).map(page => page.route));
+  const retryCharts = new Map();
+  const addChart = (chart, status = 'regression') => {
+    if (!retryCharts.has(chart)) retryCharts.set(chart, { chart, status });
+  };
+  for (const chart of selected) {
+    const observed = paired.get(chart.chart);
+    if (!observed) retryRoutes.add(chartRoute(chart.chart));
+    else if (observed.status !== 'pass' || !observed.verifiedCoordinates) addChart(observed.chart, observed.status === 'site-unavailable' ? 'site-unavailable' : 'regression');
+  }
+  const previousRegressions = new Set();
+  for (const chart of baselineCharts) {
+    const observed = paired.get(chart.chart);
+    if (['pass', 'regression'].includes(chart.status) && !observed) {
+      retryRoutes.add(chartRoute(chart.chart));
+      continue;
+    }
+    if (!observed) continue;
+    if (chart.status === 'pass' && observed.status !== 'pass') {
+      addChart(observed.chart, observed.status === 'site-unavailable' ? 'site-unavailable' : 'regression');
+    }
+    if (chart.status === 'regression') {
+      previousRegressions.add(observed.chart);
+      if (chart.stage === 'repricing' && observed.stage === 'mount') {
+        addChart(observed.chart, 'regression');
+      }
+    }
+  }
+  for (const chart of after.charts || []) {
+    if (chart.status === 'site-unavailable') addChart(chart.chart, 'site-unavailable');
+    else if (chart.status === 'regression' && !previousRegressions.has(chart.chart)) addChart(chart.chart, 'regression');
+  }
+  if (!retryRoutes.size && !retryCharts.size) return null;
+  return {
+    pages: [...retryRoutes].map(route => ({ route, issues: ['retry'] })),
+    charts: [...retryCharts.values()]
+  };
+}
+
+function verify(before, afterDir, targetFile, retryDir) {
+  const rawAfter = readJson(afterDir, 'report.json');
+  const afterRetry = retryDir ? readJson(retryDir, 'report.json') : null;
+  const after = mergeAfterRetry(rawAfter, afterRetry);
+  const { selected, scope, baselineCharts, paired } = loadVerificationContext(before, after, targetFile);
+  if (!['pass', 'regression'].includes(after.status) || after.discovery?.error ||
+      after.pages.some(page => page.issues.length) ||
+      after.charts.some(chart => !['pass', 'regression'].includes(chart.status))) {
+    throw new Error('The after-scan could not inspect all discovered pages and charts.');
+  }
+  if (scope && (selected.some(chart => !scope.has(chartRoute(chart.chart))) ||
+      after.pages.length !== scope.size || after.pages.some(page => !scope.has(page.route)))) {
+    throw new Error('The after-scan did not cover all selected routes.');
   }
   for (const chart of selected) {
     const observed = paired.get(chart.chart);
@@ -339,14 +409,18 @@ function extractPrTitle(logText) {
 }
 
 if (require.main === module) {
-  const [, , mode, before, output, targetFile] = process.argv;
+  const [, , mode, before, output, targetFile, extra] = process.argv;
   try {
     if (mode === 'triage') {
       const selected = writeTriage(before, output, targetFile);
       console.log(selected ? 'true' : 'false');
     } else if (mode === 'verify') {
-      const { fixed, remaining } = verify(before, output, targetFile);
+      const { fixed, remaining } = verify(before, output, targetFile, extra);
       console.log(`Verified the selected repair on ${fixed} chart(s). Unresolved regressions in the verified scope: ${remaining}.`);
+    } else if (mode === 'retry-report') {
+      const report = buildAfterRetryReport(before, output, targetFile);
+      if (report) fs.writeFileSync(extra, JSON.stringify(report, null, 2) + '\n');
+      console.log(report ? 'true' : 'false');
     } else if (mode === 'fingerprint') {
       console.log(fingerprint(JSON.parse(fs.readFileSync(before, 'utf8'))));
     } else if (mode === 'needs-full') {
@@ -357,7 +431,7 @@ if (require.main === module) {
     } else if (mode === 'validate-title') {
       const text = before && fs.existsSync(before) ? fs.readFileSync(before, 'utf8') : '';
       console.log(sanitizePrTitle(text) || DEFAULT_PR_TITLE);
-    } else throw new Error('Expected the triage, verify, fingerprint, needs-full, pr-title, or validate-title command.');
+    } else throw new Error('Expected the triage, verify, retry-report, fingerprint, needs-full, pr-title, or validate-title command.');
   } catch (err) {
     console.error(err.message);
     process.exitCode = 1;
@@ -365,6 +439,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-  writeTriage, verify, nativeGeometry, matchesPoint, chartRoute,
+  writeTriage, verify, mergeAfterRetry, buildAfterRetryReport, nativeGeometry, matchesPoint, chartRoute,
   DEFAULT_PR_TITLE, sanitizePrTitle, extractPrTitle
 };

@@ -149,6 +149,39 @@ async function test() {
   assert.equal(ocTask.evidence.additional.length, 1, 'ignores $10/mo noise and ZDR date');
   assert.equal(ocTask.evidence.additional[0].signals.length, 1);
   assert.match(ocTask.evidence.additional[0].signals[0], /50% discount applies through November 30, 2026/);
+
+  const googleProvider = {
+    sourceId: 'google-ai-pro', group: 'google', table: 'Google', tier: 'AI Pro', label: 'Google AI Pro',
+    pages: [{ url }]
+  };
+  const googleProfile = {
+    id: 'google-ai-pro', name: 'Google AI Pro', kind: 'subscription', monthlyFee: 19.99,
+    manualRatio: 0.307538, defaultRule: { type: 'multiplier', value: 0.307538 }, rules: {},
+    nameIncludes: [
+      { match: 'gemini 4 hydrogen', rule: { type: 'multiplier', value: 0.159792 }, estimateKind: 'proxy' },
+      { match: 'gemini 4 neon', rule: { type: 'multiplier', value: 0.04388 } }
+    ]
+  };
+  const googleHtml = table([
+    ['Monthly allowance', 'AI Pro $19.99 / mo'],
+    ['Gemini 4 Hydrogen', quota(455.56)],
+    ['Gemini 4 Carbon', quota(151.67)],
+    ['Gemini 4 Neon', quota(455.56)],
+    ['Sonnet 5.5', '≈ 0.61 Per $1 ≈ 61M tokens']
+  ], 'aria-label="Google allowances, monthly"');
+  const [googleRecord] = (await prepare({
+    providers: [googleProvider],
+    sources: { sources: [googleProfile] },
+    fetchText: async req => req === url ? googleHtml : ''
+  })).records;
+  const googleTask = buildAgentTask(googleRecord);
+  assert.equal(googleTask.evidence.unchangedCount, 1);
+  assert.deepEqual(googleTask.evidence.changes.map(c => [c.action, c.model, !!c.managedByEstimator]), [
+    ['info', 'Gemini 4 Hydrogen', true],
+    ['info', 'Gemini 4 Carbon', true],
+    ['info', 'Sonnet 5.5', false]
+  ]);
+  assert.equal(googleTask.evidence.relatedPatterns, undefined, 'managed-only changes do not pull unrelated patterns');
   console.log('provider evidence tests passed');
 }
 

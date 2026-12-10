@@ -11,8 +11,13 @@ repository file tools are unavailable.
     `nameIncludes` is the coverage allowlist (uncovered models fall back to AA
     list price), so add an `upsertNameIncludes` entry for EVERY `"action":"add"`
     paid model even when its multiplier equals `defaultRule`.
-  - `action: "info"`: free, unlimited, or token-only row. Omit free/unlimited
-    models unless an explicit `exclude` guard is needed.
+  - `action: "info"`: free, unlimited, token-only, or estimator-managed
+    (`managedByEstimator: true`) row. Omit free/unlimited models unless an
+    explicit `exclude` guard is needed. Never add, update, or remove
+    `managedByEstimator` / `managedModels` entries in `upsertNameIncludes`,
+    `removeNameIncludes`, or `promos` — they are already applied
+    deterministically before this task; if no non-managed changes, fee changes,
+    or promo updates remain, reply `{"status":"unchanged"}`.
 - `evidence.unchangedCount` is the count of scraped models already matched
   within rounding tolerance — do not re-verify or repeat them.
 - `evidence.relatedPatterns` lists existing `nameIncludes` entries related to
