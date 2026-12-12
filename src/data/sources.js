@@ -1067,7 +1067,7 @@
           "match": "deepseek v4.1 flash ultrafast",
           "rule": {
             "type": "multiplier",
-            "value": 0.5
+            "value": 1
           }
         },
         {
@@ -1435,9 +1435,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-04",
-      "notes": "2026-12-04 scrape of commandcode.ai/docs/plans/goat and commandcode.ai/pricing: added Ergo 1.0, MiniMax M4, Step 5 at 0.5 ($10/$20), SubQ Savant 1.4 at 0.667 ($10/$15); Inkling 2 flipped exclude to 0.5 ($10/$20) and glm-5 raised 0.5 to 0.667 for GLM-5.4 ($10/$15, more specific glm-5.x entries still win). MiniMax M3 0.213 promo ($47 effective usage) has no published end date; free rows (Glyph Cluster, Flint 1.1, Beam 1.0) omitted.",
-      "publishedAt": "2026-12-04T10:29:11.473Z",
+      "asOf": "2026-12-11",
+      "notes": "2026-12-11: Updated DeepSeek V4.1 Flash Ultrafast multiplier 0.5 → 1 ($10 monthlyUsd / $10 GOAT fee); sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing. No other changes; promos unchanged.",
+      "publishedAt": "2026-12-11T19:59:43.521Z",
       "builtin": true
     },
     {
@@ -1696,7 +1696,7 @@
           "match": "step 5",
           "rule": {
             "type": "multiplier",
-            "value": 0.666667
+            "value": 0.222222
           }
         },
         {
@@ -1708,9 +1708,9 @@
         }
       ],
       "promos": [],
-      "asOf": "2026-12-04",
-      "notes": "2026-12-04 scrape of opencode.ai/go and opencode.ai/docs/go: fee still $40/mo; Gemini 4 Argon now $60/mo usable (40/60=0.666667) and its 50%-off promo ended 2026-11-30 (dropped), Kimi K3.1 Pro $120 (0.333333), Hy4 flash un-excluded at $200 (0.2), new covered models GLM-5.4, Step 5, MiniMax M4 at 40/60=0.666667; unlimited Beam/Iceman Contributor rows omitted.",
-      "publishedAt": "2026-12-04T10:29:11.473Z",
+      "asOf": "2026-12-09",
+      "notes": "2026-12-09: Step 5 monthly list price $180 gives 40/180 = 0.222222 multiplier (updated from 0.666667); sources https://opencode.ai/go, https://opencode.ai/docs/go. Free/unlimited rows (Beam, Iceman, SubQ Savant) omitted; step 5 preview unchanged at 0.666667.",
+      "publishedAt": "2026-12-09T17:13:51.500Z",
       "builtin": true
     },
     {
