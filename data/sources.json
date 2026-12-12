@@ -342,11 +342,18 @@
             "type": "multiplier",
             "value": 0.053419
           }
+        },
+        {
+          "match": "gpt-6.3 astra",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.046715
+          }
         }
       ],
-      "asOf": "2026-12-08",
-      "notes": "2026-12-08: raised GPT-6.2 Sol to 0.087413 ($228.8 API-equivalent/mo) and GPT-6.2 Astra to 0.0979 ($204.29/mo), both from the 0.06993 default, at the $20 tier fee per modeldial.com/en/subscriptions. Managed GPT-6 Luna overlay and unchanged rows retained.",
-      "publishedAt": "2026-12-08T14:49:05.984Z"
+      "asOf": "2026-12-12",
+      "notes": "2026-12-12: Added GPT-6.3 Astra at 0.046715x ($20 tier fee / $428.13 monthly API-equivalent list); no fee or promo changes. Source: https://modeldial.com/en/subscriptions.",
+      "publishedAt": "2026-12-12T18:48:28.847Z"
     },
     {
       "id": "codex-pro-5x",
@@ -423,11 +430,18 @@
             "type": "multiplier",
             "value": 0.024551
           }
+        },
+        {
+          "match": "gpt-6.3 astra",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.023059
+          }
         }
       ],
-      "asOf": "2026-12-08",
-      "notes": "2026-12-08: Updated GPT-6.2 Sol to 0.043148 (100/2317.6) and GPT-6.2 Astra to 0.048326 (100/2069.29) from https://modeldial.com/en/subscriptions; GPT-6 Luna managed proxy retained and the other five matched models unchanged.",
-      "publishedAt": "2026-12-08T14:49:05.984Z"
+      "asOf": "2026-12-12",
+      "notes": "2026-12-12: added newly matched paid model GPT-6.3 Astra at multiplier 0.023059 (monthly API-equivalent $4,336.72 from the $100 tier fee) after it appeared as an uncovered row on https://modeldial.com/en/subscriptions; the other 7 models were unchanged. Caveat: allowance derived from published Codex rates at https://chatgpt.com/codex/pricing/; fee and defaultRule unchanged.",
+      "publishedAt": "2026-12-12T18:48:28.847Z"
     },
     {
       "id": "codex-pro-20x",
@@ -504,11 +518,18 @@
             "type": "multiplier",
             "value": 0.024551
           }
+        },
+        {
+          "match": "gpt-6.3 astra",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.023059
+          }
         }
       ],
-      "asOf": "2026-12-08",
-      "notes": "As of 2026-12-08, raised GPT-6.2 Sol from 0.034518 to 0.043148 (200/4635.2) and GPT-6.2 Astra from 0.034518 to 0.048326 (200/4138.57) per https://modeldial.com/en/subscriptions. GPT-6 Luna managed-model proxy overlay left intact; no promo or fee changes.",
-      "publishedAt": "2026-12-08T14:49:05.984Z"
+      "asOf": "2026-12-12",
+      "notes": "2026-12-12: Added GPT-6.3 Astra coverage at multiplier 0.023059 (monthly API-equivalent allowance $8,673.44 against $200 fee); fee and default rule unchanged. Source: https://modeldial.com/en/subscriptions. GPT-6 Luna remains estimator-managed and untouched.",
+      "publishedAt": "2026-12-12T18:48:28.847Z"
     },
     {
       "id": "codex-pro-500",
@@ -585,11 +606,18 @@
             "type": "multiplier",
             "value": 0.023805
           }
+        },
+        {
+          "match": "gpt-6.3 astra",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.024012
+          }
         }
       ],
-      "asOf": "2026-12-08",
-      "notes": "2026-12-08: Raised Codex Pro $500 multipliers from default 0.035945 for GPT-6.2 Sol (monthlyUsd $11,128 → 0.044932) and GPT-6.2 Astra (monthlyUsd $9,935.71 → 0.050324), per modeldial.com/en/subscriptions and official pricing URLs. GPT-6 Luna managed-model proxy rule preserved; 5 other models unchanged; no promo signals.",
-      "publishedAt": "2026-12-08T14:49:05.984Z"
+      "asOf": "2026-12-12",
+      "notes": "2026-12-12: Added GPT-6.3 Astra at $20,822.85/mo API-equivalent allowance → multiplier 0.024012 (500/20822.85); source https://modeldial.com/en/subscriptions. GPT-6 Luna remains estimator-managed; other 7 models unchanged within tolerance.",
+      "publishedAt": "2026-12-12T18:48:28.847Z"
     },
     {
       "id": "claude-pro",
