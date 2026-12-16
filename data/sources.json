@@ -249,6 +249,13 @@
             "type": "multiplier",
             "value": 0.666667
           }
+        },
+        {
+          "match": "Muse Ember 1.1",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.166667
+          }
         }
       ],
       "promos": [
@@ -263,9 +270,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-08",
-      "notes": "2026-12-08: Step 5 now shows a $60/mo allowance, so its multiplier drops 0.666667→0.166667 (fee $10/60); sources https://opencode.ai/go, https://opencode.ai/docs/go. Free/unlimited Contributor rows (Beam, Iceman, SubQ Savant 1.4) omitted; GLM-5.3-Flash guard promo retained.",
-      "publishedAt": "2026-12-08T14:49:05.984Z"
+      "asOf": "2026-12-16",
+      "notes": "2026-12-16: Added paid Muse Ember 1.1 (UI badges stripped) to the Go coverage allowlist at 0.166667 = $10 monthly fee / $60 monthly API-equivalent allowance; free/unlimited contributor rows (Beam, Iceman, SubQ Savant 1.4) omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; billing discounts have no confirmed end date, so no promo change.",
+      "publishedAt": "2026-12-16T14:46:11.016Z"
     },
     {
       "id": "codex-plus",
@@ -963,7 +970,7 @@
           "match": "qwen 3.8 27b",
           "rule": {
             "type": "multiplier",
-            "value": 0.143
+            "value": 0.666667
           }
         },
         {
@@ -1012,7 +1019,7 @@
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.5
+            "value": 0.2
           }
         },
         {
@@ -1075,7 +1082,7 @@
           "match": "deepseek v4.1 flash fast",
           "rule": {
             "type": "multiplier",
-            "value": 0.167
+            "value": 0.222222
           }
         },
         {
@@ -1450,9 +1457,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-11",
-      "notes": "2026-12-11: Updated DeepSeek V4.1 Flash Ultrafast multiplier 0.5 → 1 ($10 monthlyUsd / $10 GOAT fee); sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing. No other changes; promos unchanged.",
-      "publishedAt": "2026-12-11T19:59:43.521Z"
+      "asOf": "2026-12-15",
+      "notes": "2026-12-15: Kimi K3.1 Pro $50/mo -> 0.2, DeepSeek V4.1 Flash Fast $45/mo -> 0.222222, Qwen 3.8 27B $15/mo -> 0.666667 (each = $10 fee / monthly allowance); \"(latest)\" badge stripped. Sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing. MiniMax M3 promo ($47, no end date) and managed free-tier offers unchanged.",
+      "publishedAt": "2026-12-15T23:42:06.045Z"
     },
     {
       "id": "kimi-allegretto",
@@ -1718,12 +1725,19 @@
             "type": "multiplier",
             "value": 0.666667
           }
+        },
+        {
+          "match": "muse ember 1.1",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.166667
+          }
         }
       ],
       "promos": [],
-      "asOf": "2026-12-09",
-      "notes": "2026-12-09: Step 5 monthly list price $180 gives 40/180 = 0.222222 multiplier (updated from 0.666667); sources https://opencode.ai/go, https://opencode.ai/docs/go. Free/unlimited rows (Beam, Iceman, SubQ Savant) omitted; step 5 preview unchanged at 0.666667.",
-      "publishedAt": "2026-12-09T17:13:51.500Z"
+      "asOf": "2026-12-16",
+      "notes": "2026-12-16: Added Muse Ember 1.1 at multiplier 0.166667 ($40 fee / $240 monthly allowance) to the coverage allowlist; 3 unlimited/free rows (Beam, Iceman, SubQ Savant 1.4) omitted as no exclude guard is needed. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; term-discount signals have no confirmed end date, so no promo added.",
+      "publishedAt": "2026-12-16T14:46:11.016Z"
     },
     {
       "id": "google-ai-pro",
