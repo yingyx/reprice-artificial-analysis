@@ -313,12 +313,34 @@
             pricingNote: creators.length !== 1 || /\+/.test(label) ? 'Mixed-model cost split unavailable; AA price retained' : null };
         });
       }
-      if (typeof value.evalSlug === 'string' && Array.isArray(value.models)) {
+      // Harvey LAB-AA rows carry `gatedAllPass` instead of `score`, use the
+      // native point UUID as `id` (there is no `slug`), and nest the provider
+      // in a `creator` object. Check the row shape before extracting fields.
+      var gatedRows = Array.isArray(value.models) ? value.models.filter(function (m) {
+        return m && num(m.gatedAllPass) && 'costPerTask' in m;
+      }) : [];
+      if (typeof value.evalSlug === 'string' && Array.isArray(value.models) && !gatedRows.length) {
         var scale = value.evalSlug === 'artificial-analysis-cyber-index' ? 1 : 100;
         charts[value.evalSlug] = value.models.filter(function (m) { return m && m.slug && m.id && 'costPerTask' in m; }).map(function (m) {
           return { id: m.slug, chartId: m.id, label: m.shortName || m.name,
             intelligence: num(m.score) ? m.score * scale : null, aaCost: m.costPerTask, provider: m.creatorName };
         });
+      }
+      if (gatedRows.length) {
+        var harvey = gatedRows.filter(function (m) { return m.id; }).map(function (m) {
+          return {
+            // Keep the matched native point ID as chartId; explicit null costs
+            // stay null so the native point still resolves without a made-up price.
+            id: m.id, chartId: m.id, label: m.shortName || m.name || m.id,
+            intelligence: m.gatedAllPass * 100,
+            aaCost: m.costPerTask,
+            provider: m.creator && m.creator.name ? m.creator.name : null
+          };
+        });
+        // The payload can repeat the catalogue; keep the most complete copy.
+        if (harvey.length && (!charts['harvey-lab-aa'] || charts['harvey-lab-aa'].length < harvey.length)) {
+          charts['harvey-lab-aa'] = harvey;
+        }
       }
       if (!Array.isArray(value) && SLUG_RE.test(value.slug || '') && value.name) {
         if (value.id && value.release && value.release.slug) {
