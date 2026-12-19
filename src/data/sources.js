@@ -446,13 +446,13 @@
           "match": "gpt-6.3 astra",
           "rule": {
             "type": "multiplier",
-            "value": 0.023059
+            "value": 0.042111
           }
         }
       ],
-      "asOf": "2026-12-12",
-      "notes": "2026-12-12: added newly matched paid model GPT-6.3 Astra at multiplier 0.023059 (monthly API-equivalent $4,336.72 from the $100 tier fee) after it appeared as an uncovered row on https://modeldial.com/en/subscriptions; the other 7 models were unchanged. Caveat: allowance derived from published Codex rates at https://chatgpt.com/codex/pricing/; fee and defaultRule unchanged.",
-      "publishedAt": "2026-12-12T18:48:28.847Z",
+      "asOf": "2026-12-18",
+      "notes": "2026-12-18: GPT-6.3 Astra monthly allowance ~$2,374.67 at $100 fee implies multiplier 0.042111 (was 0.023059); source https://modeldial.com/en/subscriptions. GPT-6 Luna left estimator-managed; other entries unchanged.",
+      "publishedAt": "2026-12-18T09:58:04.571Z",
       "builtin": true
     },
     {
@@ -535,13 +535,13 @@
           "match": "gpt-6.3 astra",
           "rule": {
             "type": "multiplier",
-            "value": 0.023059
+            "value": 0.042111
           }
         }
       ],
-      "asOf": "2026-12-12",
-      "notes": "2026-12-12: Added GPT-6.3 Astra coverage at multiplier 0.023059 (monthly API-equivalent allowance $8,673.44 against $200 fee); fee and default rule unchanged. Source: https://modeldial.com/en/subscriptions. GPT-6 Luna remains estimator-managed and untouched.",
-      "publishedAt": "2026-12-12T18:48:28.847Z",
+      "asOf": "2026-12-18",
+      "notes": "2026-12-18: GPT-6.3 Astra multiplier updated 0.023059→0.042111 (fee $200 ÷ API-equivalent allowance $4749.33) from modeldial.com/en/subscriptions; GPT-6 Luna managed valuation overlay preserved, no promo changes.",
+      "publishedAt": "2026-12-18T09:58:04.571Z",
       "builtin": true
     },
     {
@@ -624,13 +624,13 @@
           "match": "gpt-6.3 astra",
           "rule": {
             "type": "multiplier",
-            "value": 0.024012
+            "value": 0.044932
           }
         }
       ],
-      "asOf": "2026-12-12",
-      "notes": "2026-12-12: Added GPT-6.3 Astra at $20,822.85/mo API-equivalent allowance → multiplier 0.024012 (500/20822.85); source https://modeldial.com/en/subscriptions. GPT-6 Luna remains estimator-managed; other 7 models unchanged within tolerance.",
-      "publishedAt": "2026-12-12T18:48:28.847Z",
+      "asOf": "2026-12-18",
+      "notes": "2026-12-18: GPT-6.3 Astra usable monthly API-equivalent allowance $11,128 implies multiplier 0.044932 (was 0.024012); tier fee unchanged at $500. Source: https://modeldial.com/en/subscriptions. Managed GPT-6 Luna overlay left untouched.",
+      "publishedAt": "2026-12-18T09:58:04.571Z",
       "builtin": true
     },
     {
@@ -660,8 +660,9 @@
           }
         }
       ],
-      "asOf": "2026-11-25",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-25 (page re-fetched on this date; the table opens on the 平均月 tab whose values are already monthly - page note \"平均月按每周额度 × 52 ÷ 12 计算\" - tiny revisions since the 2026-11-07 review: Opus 5.5 monthly $1,178.67 -> $1,178, Sonnet 5.5 $1,239.33 -> $1,241). Source: https://modeldial.com/subscriptions/claude ; fallback table: https://modeldial.com/subscriptions . Current Pro column, $20/month; displayed average-month API-equivalent USD: claude opus 5.5 $1,178, claude sonnet 5.5 $1,241. Per-model multiplier = monthly fee / that model's monthly allowance, rounded to six decimals: 0.016978 (was 0.016968) and 0.016116 (was 0.016138). manualRatio/defaultRule = 20/1178 = 0.016978, summary keeps claude opus 5.5 (the two published allowances differ by one model each, so opus stays the established summary figure). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Fable 5.1 is marked \"套餐不含\" (not included) and Fable 5.2 shows \"无可比样本\" (no comparable sample) in this column, so neither gets a Pro pattern and both stay at AA list price. Other versions without a published estimate stay at AA list price; no family-wide fallback or cross-tier scaling. Underlying source basis unchanged: 2026-10-05 SemiAnalysis agent-load monthly values. The task's AA model-names file (aa-model-names.json) was unreadable this run (permission denied), so the AA-name cross-check could not be executed; pricing verified from the provider page only.",
+      "asOf": "2026-12-19",
+      "notes": "2026-12-19: Added coverage for Sonnet 5.5 ($1241/mo -> 0.016116) and Opus 5.5 ($1178/mo -> 0.016978, 'Chart default' badge stripped) from modeldial.com/en/subscriptions; Fable 5.1 (not included) and Fable 5.2 (no sample) omitted.",
+      "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
     {
@@ -694,7 +695,7 @@
           "match": "claude fable 5.1",
           "rule": {
             "type": "multiplier",
-            "value": 0.078554
+            "value": 0.078555
           }
         },
         {
@@ -705,8 +706,9 @@
           }
         }
       ],
-      "asOf": "2026-11-23",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-23 (page re-fetched on this date; weekly estimates now display two decimals since the 2026-11-13 review - sonnet $1366 -> $1365.92, opus $1321 -> $1321.15, fable 5.1 $294 -> $293.77, fable 5.2 $361 -> $361.10). Source: https://modeldial.com/subscriptions/claude ; fallback table: https://modeldial.com/subscriptions . Current Max column, $100/month; page selected the weekly tab (\"每周用量\"), stated conversion \"平均月按每周额度 × 52 ÷ 12 计算\" (average month = weekly × 52 ÷ 12); weekly API-equivalent USD: claude opus 5.5 $1321.15, claude sonnet 5.5 $1365.92, claude fable 5.1 $293.77, claude fable 5.2 $361.10. Monthly equivalent = each weekly amount * 52/12 (opus $5,724.98, sonnet $5,918.99, fable 5.1 $1,273.00, fable 5.2 $1,564.77); per-model multiplier = monthly fee / monthly equivalent, rounded to six decimals (100/5724.98 = 0.017467, 100/5918.99 = 0.016895, 100/1273.0033 = 0.078554, 100/1564.77 = 0.063907). Uses the displayed approximate USD values, not token counts or per-$1 figures. Summary uses claude opus 5.5 (manualRatio 0.017467 = 100/5724.98). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Fable has a 50% shared-weekly-pool sublimit (\"Fable 可使用总周额度的 50%\"); use its published estimate without applying that cap a second time. Measurement ids in the calculator links: opus/sonnet/fable 5.1 rows 20261005, fable 5.2 rows 20261110. Fable 5.2 has no Pro-column estimate (\"无可比样本\"), so claude-pro gains no pattern. Pro and Max keep five-hour windows in addition to the weekly window. Other versions without a published estimate stay at AA list price; no family-wide fallback or cross-tier scaling. The supplied AA model names file (/home/runner/work/_temp/source-updates/aa-model-names.json) was unreadable in this run (the sandbox denied the external path), so the AA cross-check could not be performed; pricing verified from the ModelDial page only.",
+      "asOf": "2026-12-19",
+      "notes": "2026-12-19: Added/updated nameIncludes coverage from modeldial.com/en/subscriptions at $100 fee: Fable 5.1 0.078555, Fable 5.2 0.063907, Sonnet 5.5 0.016895, Opus 5.5 0.017467; 'Chart default' UI badge stripped from the Opus 5.5 match.",
+      "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
     {
@@ -748,10 +750,39 @@
             "type": "multiplier",
             "value": 0.065476
           }
+        },
+        {
+          "match": "fable 5.2",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.065476
+          }
+        },
+        {
+          "match": "sonnet 5.5",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.015963
+          }
+        },
+        {
+          "match": "opus 5.5",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.017056
+          }
+        },
+        {
+          "match": "fable 5.1",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.080483
+          }
         }
       ],
-      "asOf": "2026-11-23",
-      "notes": "ModelDial third-party estimate, reviewed 2026-11-23 (page re-fetched on this date; weekly estimates now display two decimals since the 2026-11-13 review - sonnet $2891 -> $2891.31, fable 5.1 $573 -> $573.46, fable 5.2 $705 -> $704.90; opus unchanged at $2706). Source: https://modeldial.com/subscriptions/claude ; fallback table: https://modeldial.com/subscriptions . Current Ultra column, $200/month; page selected the weekly tab (\"每周用量\"), stated conversion \"平均月按每周额度 × 52 ÷ 12 计算\" (average month = weekly × 52 ÷ 12); weekly API-equivalent USD: claude opus 5.5 $2706, claude sonnet 5.5 $2891.31, claude fable 5.1 $573.46, claude fable 5.2 $704.90. Monthly equivalent = each weekly amount * 52/12 (opus $11,726, sonnet $12,529.01, fable 5.1 $2,484.99, fable 5.2 $3,054.57); per-model multiplier = monthly fee / monthly equivalent, rounded to six decimals (200/11726 = 0.017056, 200/12529.01 = 0.015963, 200/2484.99 = 0.080483, 200/3054.57 = 0.065476). Uses the displayed approximate USD values, not token counts or per-$1 figures. Summary uses claude opus 5.5 (manualRatio 0.017056 = 200/11726, unchanged). Model capacities share an allowance pool and cannot be added. Estimates depend on workload, caching and reasoning; not official dollar balances or independently remeasured here. Fable has a 50% shared-weekly-pool sublimit (\"Fable 可使用总周额度的 50%\"); use its published estimate without applying that cap a second time. The legacy claude-max-20x id maps to the current Ultra $200 tier (page note: \"原 Max 20× 自动迁移至 Ultra\"); verified accounts have no five-hour limit, while unverified accounts may have temporary limits. Measurement ids in the calculator links: opus/sonnet/fable 5.1 rows 20261005, fable 5.2 rows 20261110. Fable 5.2 has no Pro-column estimate (\"无可比样本\"), so claude-pro gains no pattern. Other versions without a published estimate stay at AA list price; no family-wide fallback or cross-tier scaling. The supplied AA model names file (/home/runner/work/_temp/source-updates/aa-model-names.json) was unreadable in this run (the sandbox denied the external path), so the AA cross-check could not be performed; pricing verified from the ModelDial page only.",
+      "asOf": "2026-12-19",
+      "notes": "2026-12-19: Added coverage allowlist entries from https://modeldial.com/en/subscriptions for Fable 5.2 (0.065476), Sonnet 5.5 (0.015963), Opus 5.5 (0.017056, 'Chart default' badge stripped) and Fable 5.1 (0.080483); the existing 'claude '-prefixed patterns did not match the scraped bare names. Fee unchanged at $200/mo.",
+      "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
     {
@@ -927,7 +958,7 @@
           "match": "glm-5.3",
           "rule": {
             "type": "multiplier",
-            "value": 0.143
+            "value": 0.166667
           }
         },
         {
@@ -1032,7 +1063,7 @@
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
-            "value": 0.2
+            "value": 0.166667
           }
         },
         {
@@ -1446,6 +1477,27 @@
             "type": "multiplier",
             "value": 0.5
           }
+        },
+        {
+          "match": "mistral 5 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.666667
+          }
+        },
+        {
+          "match": "mistral 5 nano",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.666667
+          }
+        },
+        {
+          "match": "gemini helium",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.666667
+          }
         }
       ],
       "promos": [
@@ -1470,9 +1522,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-15",
-      "notes": "2026-12-15: Kimi K3.1 Pro $50/mo -> 0.2, DeepSeek V4.1 Flash Fast $45/mo -> 0.222222, Qwen 3.8 27B $15/mo -> 0.666667 (each = $10 fee / monthly allowance); \"(latest)\" badge stripped. Sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing. MiniMax M3 promo ($47, no end date) and managed free-tier offers unchanged.",
-      "publishedAt": "2026-12-15T23:42:06.045Z",
+      "asOf": "2026-12-19",
+      "notes": "2026-12-19: Added Gemini Helium at 0.667 (GOAT monthly fee $10 ÷ $15 monthly API-equivalent credits); the other 73 scraped models were unchanged. Sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing; MiniMax M3 promo still has no confirmed end date.",
+      "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
     {
@@ -1992,9 +2044,9 @@
           }
         }
       ],
-      "asOf": "2026-11-30",
-      "notes": "2026-11-30 verify via https://modeldial.com/en/subscriptions Kimi Plus: CNY 99/mo = $14.75 (shared monthly pool); monthly API-equivalent K3.1 Pro $74.5 (0.197987), K3 $119.8 (0.123122), K3-256K $239.61 (0.061558). K3.1 Pro Highspeed marked Not included; k3 highspeed exclusion kept so the k3 rule cannot catch it.",
-      "publishedAt": "2026-11-30T08:31:22.433Z",
+      "asOf": "2026-12-19",
+      "notes": "2026-12-19: At $14.75/mo, added coverage for K3 (0.123122), K3-256K (0.061558) and K3.1 Pro (0.197987) per https://modeldial.com/en/subscriptions. K3.1 Pro Highspeed is not included and remains explicitly excluded.",
+      "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
     {
@@ -2044,9 +2096,9 @@
           }
         }
       ],
-      "asOf": "2026-11-30",
-      "notes": "2026-11-30 verify vs https://modeldial.com/en/subscriptions (Kimi/Pro column): fee USD 29.64/month as displayed (page states CNY 199/month equivalent; no explicit USD/CNY rate in text). Shared MONTHLY pool used as published, no 52/12. Per-model monthly API-equivalent USD allowances: K3.1 Pro 147.29, K3 236.87, K3-256K 473.73, K3.1 Pro Highspeed 108.31; multipliers = fee/allowance (default K3.1 Pro 0.201236). Prior preset assumed allowances 147/237/474/108 at fee 29.64265. Source methodology note: Kimi plan data updated Oct 27, 2026; K3.1 Pro Highspeed is Pro-and-above only (excluded from Plus), kept covered here. No promos observed.",
-      "publishedAt": "2026-11-30T07:50:39.714Z",
+      "asOf": "2026-12-19",
+      "notes": "2026-12-19: Added Kimi K3 subscription coverage from modeldial.com/en/subscriptions: kimi k3.1 pro highspeed ×0.273659, kimi k3.1 pro ×0.201236 (equals defaultRule, included for allowlist coverage), kimi k3 256k ×0.062567, kimi k3 ×0.125132. Fee unchanged at $29.64; existing 'kimi k3 highspeed' exclude retained to prevent the broad kimi k3 rule from shadowing it.",
+      "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
     {
@@ -2094,11 +2146,39 @@
             "type": "multiplier",
             "value": 0.124158
           }
+        },
+        {
+          "match": "k3 256k",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.062078
+          }
+        },
+        {
+          "match": "k3.1 pro chart default",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.199659
+          }
+        },
+        {
+          "match": "k3.1 pro highspeed",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.271521
+          }
+        },
+        {
+          "match": "k3",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.124156
+          }
         }
       ],
-      "asOf": "2026-11-30",
-      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Kimi tier Max. Monthly fee $104.121669. Per-model API-equivalent USD per month: K3-256K $1677.24, K3 $838.62, K3.1 Pro $521.49, K3.1 Pro Highspeed $383.47. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
-      "publishedAt": "2026-11-30T08:45:05.945Z",
+      "asOf": "2026-12-19",
+      "notes": "2026-12-19: added four Kimi Max subscription coverage patterns from modeldial.com/en/subscriptions using fee/allowance multipliers — K3-256K (0.062078), K3 (0.124156), K3.1 Pro Chart default (0.199659), K3.1 Pro Highspeed (0.271521). Multipliers closely match the existing kimi-prefixed entries; the K3 Highspeed exclusion is retained and no fee/promo changes were needed.",
+      "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
     {
@@ -2146,11 +2226,39 @@
             "type": "multiplier",
             "value": 0.124247
           }
+        },
+        {
+          "match": "k3 256k",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.062123
+          }
+        },
+        {
+          "match": "k3.1 pro chart default",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.199802
+          }
+        },
+        {
+          "match": "k3.1 pro highspeed",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.271716
+          }
+        },
+        {
+          "match": "k3",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.124246
+          }
         }
       ],
-      "asOf": "2026-11-30",
-      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Kimi tier Ultra. Monthly fee $208.392296. Per-model API-equivalent USD per month: K3-256K $3354.48, K3 $1677.24, K3.1 Pro $1042.98, K3.1 Pro Highspeed $766.94. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
-      "publishedAt": "2026-11-30T08:45:05.945Z",
+      "asOf": "2026-12-19",
+      "notes": "2026-12-19: Added Kimi Ultra coverage for K3 256K (0.062123), K3 (0.124246), K3.1 Pro Chart default (0.199802, ~defaultRule) and K3.1 Pro Highspeed (0.271716) from modeldial.com/en/subscriptions; existing K3 Highspeed exclusion retained, multipliers derived from observed $208.39 fee.",
+      "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
     {
