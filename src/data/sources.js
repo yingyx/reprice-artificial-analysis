@@ -1863,11 +1863,18 @@
             "type": "multiplier",
             "value": 0.04388
           }
+        },
+        {
+          "match": "gemini helium",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.04388
+          }
         }
       ],
-      "asOf": "2026-12-08",
-      "notes": "2026-11-30 verify vs https://modeldial.com/en/subscriptions (tier fee $19.99/month): Gemini 3.8 Flash 0.038442→0.043934 (19.99÷455 USD/month API-equivalent); added Gemini 4 Neon 0.04388 (19.99÷455.56). Gemini 4 Argon 0.307538 (19.99÷65) unchanged; Gemini 4 Hydrogen proxy 0.159792 preserved (1668M tokens/month × 0.075 USD/million = 125.10 USD/month, rate from https://antigravity.google/docs/models). Caveats: Carbon has 'No sample' and Sonnet/Opus 5.5 have no published USD allowance → unknown, default 0.307538 applies; Hydrogen is proxy-estimated, not a published allowance.",
-      "publishedAt": "2026-12-08T14:49:05.984Z",
+      "asOf": "2026-12-20",
+      "notes": "2026-12-20: Added Gemini Helium to coverage allowlist at 0.04388 (19.99/455.56 API-equivalent allowance) from modeldial.com/en/subscriptions. Managed models (Hydrogen/Carbon) handled by estimator and token-only Sonnet 5.5/Opus 5.5 omitted.",
+      "publishedAt": "2026-12-20T09:40:49.847Z",
       "builtin": true
     },
     {
@@ -1926,12 +1933,19 @@
             "type": "multiplier",
             "value": 0.042145
           }
+        },
+        {
+          "match": "gemini helium",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.042145
+          }
         }
       ],
-      "asOf": "2026-12-08",
-      "notes": "2026-12-08: Gemini 4 Neon published allowance $2,372.50/mo updates multiplier 0.03841→0.042145 at unchanged $99.99 fee; managed Gemini 4 Hydrogen/Carbon dated valuation overlays preserved, token-only Sonnet 5.5/Opus 5.5 omitted. Source: https://modeldial.com/en/subscriptions",
+      "asOf": "2026-12-20",
+      "notes": "As of 2026-12-20, added Gemini Helium at 0.042145× (99.99/2372.5 published monthly API-equivalent allowance) per ModelDial; managed models and token-only rows left untouched. Source: https://modeldial.com/en/subscriptions.",
       "promos": [],
-      "publishedAt": "2026-12-08T14:49:05.984Z",
+      "publishedAt": "2026-12-20T09:40:49.847Z",
       "builtin": true
     },
     {
@@ -1990,12 +2004,19 @@
             "type": "multiplier",
             "value": 0.021074
           }
+        },
+        {
+          "match": "gemini helium",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.021074
+          }
         }
       ],
-      "asOf": "2026-12-08",
-      "notes": "2026-12-08: Gemini 4 Neon updated 0.019206→0.021074 (199.99 / 9,490 ModelDial monthly API-equivalent allowance), fee unchanged at $199.99; managed Gemini 4 Hydrogen/Carbon keep their deterministic overlays (Carbon official rate $0.10→$0.20 from 2026-12-01) and token-only Sonnet 5.5/Opus 5.5 are omitted. Sources: modeldial.com/en/subscriptions, antigravity.google/docs/models, cloud.google.com/model-garden/pricing.",
+      "asOf": "2026-12-20",
+      "notes": "2026-12-20: Added Gemini Helium from https://modeldial.com/en/subscriptions (published API-equivalent allowance $9,490/mo → 199.99/9490 = 0.021074×). Managed models (Hydrogen/Carbon) and token-only Sonnet/Opus rows left unchanged; fee unchanged at $199.99.",
       "promos": [],
-      "publishedAt": "2026-12-08T14:49:05.984Z",
+      "publishedAt": "2026-12-20T09:40:49.847Z",
       "builtin": true
     },
     {
