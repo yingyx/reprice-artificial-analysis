@@ -240,7 +240,7 @@
           "match": "step 5",
           "rule": {
             "type": "multiplier",
-            "value": 0.166667
+            "value": 0.666667
           }
         },
         {
@@ -270,9 +270,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-16",
-      "notes": "2026-12-16: Added paid Muse Ember 1.1 (UI badges stripped) to the Go coverage allowlist at 0.166667 = $10 monthly fee / $60 monthly API-equivalent allowance; free/unlimited contributor rows (Beam, Iceman, SubQ Savant 1.4) omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; billing discounts have no confirmed end date, so no promo change.",
-      "publishedAt": "2026-12-16T14:46:11.016Z"
+      "asOf": "2026-12-22",
+      "notes": "2026-12-22: Step 5 (New badge stripped, $15 monthly allowance → 10/15 = 0.666667) updated from 0.166667 to 0.666667 on the `step 5` entry; monthly fee remains $10 and the narrower `step 5 preview` (0.667) rule still takes precedence. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; free/unlimited contributor rows omitted.",
+      "publishedAt": "2026-12-22T10:40:03.054Z"
     },
     {
       "id": "codex-plus",
@@ -1485,6 +1485,20 @@
             "type": "multiplier",
             "value": 0.666667
           }
+        },
+        {
+          "match": "subq savant 1.5",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.333333
+          }
+        },
+        {
+          "match": "claude sonnet 5.6",
+          "rule": {
+            "type": "multiplier",
+            "value": 1
+          }
         }
       ],
       "promos": [
@@ -1509,9 +1523,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-19",
-      "notes": "2026-12-19: Added Gemini Helium at 0.667 (GOAT monthly fee $10 ÷ $15 monthly API-equivalent credits); the other 73 scraped models were unchanged. Sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing; MiniMax M3 promo still has no confirmed end date.",
-      "publishedAt": "2026-12-19T09:34:14.198Z"
+      "asOf": "2026-12-22",
+      "notes": "2026-12-22: Added paid models SubQ Savant 1.5 (0.333333; $30/mo allowance vs $10 GOAT fee) and Claude Sonnet 5.6 (1; $10/mo allowance); fee unchanged at $10/mo and the undated MiniMax M3 $47-effective-usage promo remains. Sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing.",
+      "publishedAt": "2026-12-22T10:40:03.054Z"
     },
     {
       "id": "kimi-allegretto",
@@ -1768,7 +1782,7 @@
           "match": "step 5",
           "rule": {
             "type": "multiplier",
-            "value": 0.222222
+            "value": 0.666667
           }
         },
         {
@@ -1787,9 +1801,9 @@
         }
       ],
       "promos": [],
-      "asOf": "2026-12-16",
-      "notes": "2026-12-16: Added Muse Ember 1.1 at multiplier 0.166667 ($40 fee / $240 monthly allowance) to the coverage allowlist; 3 unlimited/free rows (Beam, Iceman, SubQ Savant 1.4) omitted as no exclude guard is needed. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; term-discount signals have no confirmed end date, so no promo added.",
-      "publishedAt": "2026-12-16T14:46:11.016Z"
+      "asOf": "2026-12-22",
+      "notes": "2026-12-22: Step 5 (New) at $60/mo API-equivalent gives 40/60 = 0.666667x (was 0.222222x); updated 'step 5' to the default multiplier. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; free/unlimited contributor models omitted and existing exclusions preserved.",
+      "publishedAt": "2026-12-22T10:40:03.054Z"
     },
     {
       "id": "google-ai-pro",
