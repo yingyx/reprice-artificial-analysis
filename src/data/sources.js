@@ -30,6 +30,13 @@
           }
         },
         {
+          "match": "glm-5.3 fast",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
+          }
+        },
+        {
           "match": "glm-5.3",
           "rule": {
             "type": "multiplier",
@@ -72,6 +79,13 @@
           }
         },
         {
+          "match": "kimi k3.1 pro fast",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
+          }
+        },
+        {
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
@@ -104,6 +118,13 @@
           "rule": {
             "type": "multiplier",
             "value": 0.667
+          }
+        },
+        {
+          "match": "deepseek v4.1 flash 1214 fast",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
           }
         },
         {
@@ -272,9 +293,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-22",
-      "notes": "2026-12-22: Step 5 (New badge stripped, $15 monthly allowance → 10/15 = 0.666667) updated from 0.166667 to 0.666667 on the `step 5` entry; monthly fee remains $10 and the narrower `step 5 preview` (0.667) rule still takes precedence. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; free/unlimited contributor rows omitted.",
-      "publishedAt": "2026-12-22T10:40:03.054Z",
+      "asOf": "2026-12-23",
+      "notes": "2026-12-23: added 0.5 multipliers (10/20) for Fast variants GLM-5.3 Fast, Kimi K3.1 Pro Fast and DeepSeek V4.1 Flash 1214 Fast, previously priced 0.05/0.167/0.1 by their broader patterns; UI 'New' badge stripped, free/unlimited Contributor and Free rows omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; fee unchanged at $10 and existing GLM-5.3-Flash ordering guard retained.",
+      "publishedAt": "2026-12-23T10:43:57.630Z",
       "builtin": true
     },
     {
@@ -1512,6 +1533,13 @@
             "type": "multiplier",
             "value": 1
           }
+        },
+        {
+          "match": "subq snap 1.3",
+          "rule": {
+            "type": "multiplier",
+            "value": 1
+          }
         }
       ],
       "promos": [
@@ -1536,9 +1564,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-22",
-      "notes": "2026-12-22: Added paid models SubQ Savant 1.5 (0.333333; $30/mo allowance vs $10 GOAT fee) and Claude Sonnet 5.6 (1; $10/mo allowance); fee unchanged at $10/mo and the undated MiniMax M3 $47-effective-usage promo remains. Sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing.",
-      "publishedAt": "2026-12-22T10:40:03.054Z",
+      "asOf": "2026-12-23",
+      "notes": "2026-12-23: Added SubQ Snap 1.3 at 1.0× ($10/month usable allowance on the $10 GOAT fee) from https://commandcode.ai/docs/plans/goat and https://commandcode.ai/pricing; 75 other scraped models matched existing rules.",
+      "publishedAt": "2026-12-23T10:43:57.630Z",
       "builtin": true
     },
     {
@@ -1585,6 +1613,13 @@
           }
         },
         {
+          "match": "glm-5.3 fast",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
+          }
+        },
+        {
           "match": "glm-5.3",
           "rule": {
             "type": "multiplier",
@@ -1627,6 +1662,13 @@
           }
         },
         {
+          "match": "kimi k3.1 pro fast",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
+          }
+        },
+        {
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
@@ -1659,6 +1701,13 @@
           "rule": {
             "type": "multiplier",
             "value": 0.666667
+          }
+        },
+        {
+          "match": "deepseek v4.1 flash 1214 fast",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.5
           }
         },
         {
@@ -1816,9 +1865,9 @@
         }
       ],
       "promos": [],
-      "asOf": "2026-12-22",
-      "notes": "2026-12-22: Step 5 (New) at $60/mo API-equivalent gives 40/60 = 0.666667x (was 0.222222x); updated 'step 5' to the default multiplier. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; free/unlimited contributor models omitted and existing exclusions preserved.",
-      "publishedAt": "2026-12-22T10:40:03.054Z",
+      "asOf": "2026-12-23",
+      "notes": "As of 2026-12-23, OpenCode Go Plus ($40/mo; opencode.ai/go, opencode.ai/docs/go) prices GLM-5.3 Fast, Kimi K3.1 Pro Fast, and DeepSeek V4.1 Flash 1214 Fast at $80/mo API-equivalent (0.5x), so specific fast-variant rules override the broader 0.1x/0.333333x/0.2x rules while non-Fast variants stay unchanged; free/unlimited contributor models omitted.",
+      "publishedAt": "2026-12-23T10:43:57.630Z",
       "builtin": true
     },
     {
