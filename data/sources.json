@@ -231,6 +231,13 @@
           }
         },
         {
+          "match": "hy4.1 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.1
+          }
+        },
+        {
           "match": "hy4",
           "rule": {
             "type": "multiplier",
@@ -277,6 +284,20 @@
             "type": "multiplier",
             "value": 0.166667
           }
+        },
+        {
+          "match": "subq savant 1.4",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.333333
+          }
+        },
+        {
+          "match": "subq savant 1.5",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.333333
+          }
         }
       ],
       "promos": [
@@ -291,9 +312,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-23",
-      "notes": "2026-12-23: added 0.5 multipliers (10/20) for Fast variants GLM-5.3 Fast, Kimi K3.1 Pro Fast and DeepSeek V4.1 Flash 1214 Fast, previously priced 0.05/0.167/0.1 by their broader patterns; UI 'New' badge stripped, free/unlimited Contributor and Free rows omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; fee unchanged at $10 and existing GLM-5.3-Flash ordering guard retained.",
-      "publishedAt": "2026-12-23T10:43:57.630Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24: added subq savant 1.4/1.5 (10/30 = 0.333333) and hy4.1 flash (10/100 = 0.1, inserted ahead of broader hy4 0.167); unlimited Beam/Iceman contributor rows omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; additional 50%-off/bundle signals are subscription payment discounts, not per-model AA multipliers.",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "codex-plus",
@@ -672,11 +693,25 @@
             "type": "multiplier",
             "value": 0.016116
           }
+        },
+        {
+          "match": "claude opus 5.6",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.02386
+          }
+        },
+        {
+          "match": "claude sonnet 5.6",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.031726
+          }
         }
       ],
-      "asOf": "2026-12-19",
-      "notes": "2026-12-19: Added coverage for Sonnet 5.5 ($1241/mo -> 0.016116) and Opus 5.5 ($1178/mo -> 0.016978, 'Chart default' badge stripped) from modeldial.com/en/subscriptions; Fable 5.1 (not included) and Fable 5.2 (no sample) omitted.",
-      "publishedAt": "2026-12-19T09:34:14.198Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24: Added coverage/multipliers for Opus 5.6 (0.02386), Sonnet 5.6 (0.031726), Sonnet 5.5 (0.016116) and Opus 5.5 (0.016978) from $20/mo divided by AA monthly USD; Fable 5.2 (no sample) and Fable 5.1 (not included) omitted, and \"Chart default\" badge stripped. Source: https://modeldial.com/en/subscriptions.",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "claude-max-5x",
@@ -717,11 +752,53 @@
             "type": "multiplier",
             "value": 0.063907
           }
+        },
+        {
+          "match": "opus 5.6",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.023859
+          }
+        },
+        {
+          "match": "sonnet 5.6",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.031726
+          }
+        },
+        {
+          "match": "fable 5.2",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.063907
+          }
+        },
+        {
+          "match": "sonnet 5.5",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.016895
+          }
+        },
+        {
+          "match": "opus 5.5",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.017467
+          }
+        },
+        {
+          "match": "fable 5.1",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.078555
+          }
         }
       ],
-      "asOf": "2026-12-19",
-      "notes": "2026-12-19: Added/updated nameIncludes coverage from modeldial.com/en/subscriptions at $100 fee: Fable 5.1 0.078555, Fable 5.2 0.063907, Sonnet 5.5 0.016895, Opus 5.5 0.017467; 'Chart default' UI badge stripped from the Opus 5.5 match.",
-      "publishedAt": "2026-12-19T09:34:14.198Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24: Added coverage entries from https://modeldial.com/en/subscriptions for Claude Max ($100/mo) short-name rows: opus 5.6 0.023859, sonnet 5.6 0.031726, sonnet 5.5 0.016895, opus 5.5 0.017467, fable 5.2 0.063907, fable 5.1 0.078555. Fee and defaultRule unchanged; stripped the 'Chart default' UI badge from Opus 5.6 and preserved existing claude-prefixed patterns.",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "claude-max-20x",
@@ -790,11 +867,25 @@
             "type": "multiplier",
             "value": 0.080483
           }
+        },
+        {
+          "match": "opus 5.6",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.023859
+          }
+        },
+        {
+          "match": "sonnet 5.6",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.031726
+          }
         }
       ],
-      "asOf": "2026-12-19",
-      "notes": "2026-12-19: Added coverage allowlist entries from https://modeldial.com/en/subscriptions for Fable 5.2 (0.065476), Sonnet 5.5 (0.015963), Opus 5.5 (0.017056, 'Chart default' badge stripped) and Fable 5.1 (0.080483); the existing 'claude '-prefixed patterns did not match the scraped bare names. Fee unchanged at $200/mo.",
-      "publishedAt": "2026-12-19T09:34:14.198Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24: added Opus 5.6 (0.023859) and Sonnet 5.6 (0.031726) at $200/mo from https://modeldial.com/en/subscriptions; stripped the 'Chart default' UI badge from the Opus match.",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "glm-coding-lite",
@@ -1432,6 +1523,13 @@
           }
         },
         {
+          "match": "hy4.1 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.667
+          }
+        },
+        {
           "match": "hy4",
           "rule": {
             "type": "multiplier",
@@ -1551,9 +1649,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-23",
-      "notes": "2026-12-23: Added SubQ Snap 1.3 at 1.0× ($10/month usable allowance on the $10 GOAT fee) from https://commandcode.ai/docs/plans/goat and https://commandcode.ai/pricing; 75 other scraped models matched existing rules.",
-      "publishedAt": "2026-12-23T10:43:57.630Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24: Tencent Hy4.1 Flash ($15/mo effective usage, $10/$15 = 0.667) added as \"hy4.1 flash\" at 0.667 ahead of the broader \"hy4\" 0.5 rule. $10 GOAT fee and the undated MiniMax M3 50% promo ($47, 0.213) unchanged; sources https://commandcode.ai/docs/plans/goat and https://commandcode.ai/pricing.",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "kimi-allegretto",
@@ -1801,6 +1899,13 @@
           }
         },
         {
+          "match": "hy4.1 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.2
+          }
+        },
+        {
           "match": "hy4",
           "rule": {
             "type": "multiplier",
@@ -1847,12 +1952,26 @@
             "type": "multiplier",
             "value": 0.166667
           }
+        },
+        {
+          "match": "subq savant 1.4",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.333333
+          }
+        },
+        {
+          "match": "subq savant 1.5",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.333333
+          }
         }
       ],
       "promos": [],
-      "asOf": "2026-12-23",
-      "notes": "As of 2026-12-23, OpenCode Go Plus ($40/mo; opencode.ai/go, opencode.ai/docs/go) prices GLM-5.3 Fast, Kimi K3.1 Pro Fast, and DeepSeek V4.1 Flash 1214 Fast at $80/mo API-equivalent (0.5x), so specific fast-variant rules override the broader 0.1x/0.333333x/0.2x rules while non-Fast variants stay unchanged; free/unlimited contributor models omitted.",
-      "publishedAt": "2026-12-23T10:43:57.630Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24: added SubQ Savant 1.4 and 1.5 at 0.333333x ($40/$120 monthly) and raised Hy4.1 flash to 0.2x ($40/$200 monthly, previously 0.166667x via hy4); fee unchanged at $40. Unlimited Contributor rows omitted; sources https://opencode.ai/go, https://opencode.ai/docs/go.",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "google-ai-pro",
@@ -2088,6 +2207,13 @@
           }
         },
         {
+          "match": "kimi k3.1 pro chart default",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.197987
+          }
+        },
+        {
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
@@ -2102,6 +2228,13 @@
           }
         },
         {
+          "match": "kimi k3.2 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.37427
+          }
+        },
+        {
           "match": "kimi k3",
           "rule": {
             "type": "multiplier",
@@ -2109,9 +2242,9 @@
           }
         }
       ],
-      "asOf": "2026-12-19",
-      "notes": "2026-12-19: At $14.75/mo, added coverage for K3 (0.123122), K3-256K (0.061558) and K3.1 Pro (0.197987) per https://modeldial.com/en/subscriptions. K3.1 Pro Highspeed is not included and remains explicitly excluded.",
-      "publishedAt": "2026-12-19T09:34:14.198Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24: $14.75/mo Kimi Plus coverage added for K3.2 Flash (0.37427), K3-256K (0.061558), K3 (0.123122), and K3.1 Pro Chart default (0.197987); K3.1 Pro Highspeed not included and existing excludes retained. Source: https://modeldial.com/en/subscriptions.",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "kimi-pro",
@@ -2158,11 +2291,46 @@
             "type": "multiplier",
             "value": 0.125132
           }
+        },
+        {
+          "match": "k3.1 pro chart default",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.201236
+          }
+        },
+        {
+          "match": "k3.1 pro highspeed",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.273659
+          }
+        },
+        {
+          "match": "k3.2 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.376047
+          }
+        },
+        {
+          "match": "k3 256k",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.062567
+          }
+        },
+        {
+          "match": "k3",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.125132
+          }
         }
       ],
-      "asOf": "2026-12-19",
-      "notes": "2026-12-19: Added Kimi K3 subscription coverage from modeldial.com/en/subscriptions: kimi k3.1 pro highspeed ×0.273659, kimi k3.1 pro ×0.201236 (equals defaultRule, included for allowlist coverage), kimi k3 256k ×0.062567, kimi k3 ×0.125132. Fee unchanged at $29.64; existing 'kimi k3 highspeed' exclude retained to prevent the broad kimi k3 rule from shadowing it.",
-      "publishedAt": "2026-12-19T09:34:14.198Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24 scrape of https://modeldial.com/en/subscriptions: $29.64/mo Kimi Pro; added coverage for K3.2 Flash (0.376047), K3-256K (0.062567), K3 (0.125132), K3.1 Pro Chart default (0.201236), and K3.1 Pro Highspeed (0.273659) from monthlyFee / monthly API-equivalent allowance, with broad 'k3' ordered last to preserve the 'kimi k3 highspeed' exclusion.",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "kimi-max",
@@ -2311,6 +2479,13 @@
           }
         },
         {
+          "match": "k3.2 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.377717
+          }
+        },
+        {
           "match": "k3",
           "rule": {
             "type": "multiplier",
@@ -2318,9 +2493,9 @@
           }
         }
       ],
-      "asOf": "2026-12-19",
-      "notes": "2026-12-19: Added Kimi Ultra coverage for K3 256K (0.062123), K3 (0.124246), K3.1 Pro Chart default (0.199802, ~defaultRule) and K3.1 Pro Highspeed (0.271716) from modeldial.com/en/subscriptions; existing K3 Highspeed exclusion retained, multipliers derived from observed $208.39 fee.",
-      "publishedAt": "2026-12-19T09:34:14.198Z"
+      "asOf": "2026-12-24",
+      "notes": "2026-12-24: K3.2 Flash listed at $551.71/mo API-equivalent under the $208.39 tier fee gives 0.377717 (previously 0.124246 via the broad 'k3' rule); added a specific 'k3.2 flash' entry to override 'k3' (https://modeldial.com/en/subscriptions).",
+      "publishedAt": "2026-12-24T10:50:11.621Z"
     },
     {
       "id": "mimo-intl-lite",
