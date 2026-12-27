@@ -1,8 +1,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { profileHash } = require('../scripts/check-providers');
-const { planUpdates, formatPullRequestBody } = require('../scripts/plan-source-updates');
+const { planUpdates, formatPullRequestBody, collectResultFiles } = require('../scripts/plan-source-updates');
 
 const source = id => ({
   id, name: id, kind: 'subscription', monthlyFee: 10,
@@ -114,4 +117,32 @@ assert.match(body, /\*\*Notes\*\*: 2026-12-04 updated glm-5\.3 and added glm-5\.
 assert.match(body, /## Unresolved or failed sources/);
 assert.match(body, /`google-ai-pro` \(incomplete\)/);
 assert.match(body, /actions\/runs\/123/);
+
+// collectResultFiles handles single-artifact flat extraction, multi-artifact subdirs, and duplicate rejection
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-results-test-'));
+try {
+  const mk = (rel, content = '{}') => {
+    const file = path.join(tmpDir, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+    return file;
+  };
+  mk('plan.json');
+  const flat = mk('results/kimi-max.json');
+  mk('results/kimi-max.log', 'log');
+  assert.equal(collectResultFiles(tmpDir).get('kimi-max'), flat, 'single-artifact flat layout under results/ is found');
+  assert.equal(collectResultFiles(tmpDir).has('plan'), false, 'root plan.json is not treated as an agent result');
+
+  const multi = mk('results/pricing-result-opencode-1/opencode-go-example.json');
+  const legacy = mk('pricing-result-command-1/command-code-goat.json');
+  const found = collectResultFiles(tmpDir);
+  assert.equal(found.get('opencode-go-example'), multi);
+  assert.equal(found.get('command-code-goat'), legacy);
+
+  mk('results/pricing-result-dup/kimi-max.json');
+  assert.equal(collectResultFiles(tmpDir).get('kimi-max'), null, 'duplicate result files are rejected');
+} finally {
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+}
+
 console.log('source update planning tests passed');

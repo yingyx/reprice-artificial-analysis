@@ -149,7 +149,7 @@ jobs:
         continue-on-error: true
         with:
           pattern: pricing-result-*
-          path: dist/pricing
+          path: dist/pricing/results
       - name: Collect validated results
         id: collect
         run: node scripts/plan-source-updates.js collect "$PRICING_DIR"

@@ -762,50 +762,22 @@
           }
         },
         {
-          "match": "opus 5.6",
+          "match": "claude opus 5.6",
           "rule": {
             "type": "multiplier",
             "value": 0.023859
           }
         },
         {
-          "match": "sonnet 5.6",
+          "match": "claude sonnet 5.6",
           "rule": {
             "type": "multiplier",
             "value": 0.031726
           }
-        },
-        {
-          "match": "fable 5.2",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.063907
-          }
-        },
-        {
-          "match": "sonnet 5.5",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.016895
-          }
-        },
-        {
-          "match": "opus 5.5",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.017467
-          }
-        },
-        {
-          "match": "fable 5.1",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.078555
-          }
         }
       ],
       "asOf": "2026-12-24",
-      "notes": "2026-12-24: Added coverage entries from https://modeldial.com/en/subscriptions for Claude Max ($100/mo) short-name rows: opus 5.6 0.023859, sonnet 5.6 0.031726, sonnet 5.5 0.016895, opus 5.5 0.017467, fable 5.2 0.063907, fable 5.1 0.078555. Fee and defaultRule unchanged; stripped the 'Chart default' UI badge from Opus 5.6 and preserved existing claude-prefixed patterns.",
+      "notes": "2026-12-24: Added coverage entries from https://modeldial.com/en/subscriptions for Claude Max ($100/mo): opus 5.6 0.023859, sonnet 5.6 0.031726, sonnet 5.5 0.016895, opus 5.5 0.017467, fable 5.2 0.063907, fable 5.1 0.078555. Fee and defaultRule unchanged.",
       "publishedAt": "2026-12-24T10:50:11.621Z",
       "builtin": true
     },
@@ -850,42 +822,14 @@
           }
         },
         {
-          "match": "fable 5.2",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.065476
-          }
-        },
-        {
-          "match": "sonnet 5.5",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.015963
-          }
-        },
-        {
-          "match": "opus 5.5",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.017056
-          }
-        },
-        {
-          "match": "fable 5.1",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.080483
-          }
-        },
-        {
-          "match": "opus 5.6",
+          "match": "claude opus 5.6",
           "rule": {
             "type": "multiplier",
             "value": 0.023859
           }
         },
         {
-          "match": "sonnet 5.6",
+          "match": "claude sonnet 5.6",
           "rule": {
             "type": "multiplier",
             "value": 0.031726
@@ -893,7 +837,7 @@
         }
       ],
       "asOf": "2026-12-24",
-      "notes": "2026-12-24: added Opus 5.6 (0.023859) and Sonnet 5.6 (0.031726) at $200/mo from https://modeldial.com/en/subscriptions; stripped the 'Chart default' UI badge from the Opus match.",
+      "notes": "2026-12-24: added Opus 5.6 (0.023859) and Sonnet 5.6 (0.031726) at $200/mo from https://modeldial.com/en/subscriptions.",
       "publishedAt": "2026-12-24T10:50:11.621Z",
       "builtin": true
     },
@@ -2226,13 +2170,6 @@
           }
         },
         {
-          "match": "kimi k3.1 pro chart default",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.197987
-          }
-        },
-        {
           "match": "kimi k3.1 pro",
           "rule": {
             "type": "multiplier",
@@ -2262,7 +2199,7 @@
         }
       ],
       "asOf": "2026-12-24",
-      "notes": "2026-12-24: $14.75/mo Kimi Plus coverage added for K3.2 Flash (0.37427), K3-256K (0.061558), K3 (0.123122), and K3.1 Pro Chart default (0.197987); K3.1 Pro Highspeed not included and existing excludes retained. Source: https://modeldial.com/en/subscriptions.",
+      "notes": "2026-12-24: $14.75/mo Kimi Plus coverage updated for K3.2 Flash (0.37427), K3-256K (0.061558), K3 (0.123122), and K3.1 Pro (0.197987); K3.1 Pro Highspeed not included and existing excludes retained. Source: https://modeldial.com/en/subscriptions.",
       "publishedAt": "2026-12-24T10:50:11.621Z",
       "builtin": true
     },
@@ -2306,42 +2243,14 @@
           }
         },
         {
-          "match": "kimi k3",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.125132
-          }
-        },
-        {
-          "match": "k3.1 pro chart default",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.201236
-          }
-        },
-        {
-          "match": "k3.1 pro highspeed",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.273659
-          }
-        },
-        {
-          "match": "k3.2 flash",
+          "match": "kimi k3.2 flash",
           "rule": {
             "type": "multiplier",
             "value": 0.376047
           }
         },
         {
-          "match": "k3 256k",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.062567
-          }
-        },
-        {
-          "match": "k3",
+          "match": "kimi k3",
           "rule": {
             "type": "multiplier",
             "value": 0.125132
@@ -2349,7 +2258,7 @@
         }
       ],
       "asOf": "2026-12-24",
-      "notes": "2026-12-24 scrape of https://modeldial.com/en/subscriptions: $29.64/mo Kimi Pro; added coverage for K3.2 Flash (0.376047), K3-256K (0.062567), K3 (0.125132), K3.1 Pro Chart default (0.201236), and K3.1 Pro Highspeed (0.273659) from monthlyFee / monthly API-equivalent allowance, with broad 'k3' ordered last to preserve the 'kimi k3 highspeed' exclusion.",
+      "notes": "2026-12-24 scrape of https://modeldial.com/en/subscriptions: $29.64/mo Kimi Pro; updated coverage for K3.2 Flash (0.376047), K3-256K (0.062567), K3 (0.125132), K3.1 Pro (0.201236), and K3.1 Pro Highspeed (0.273659) from monthlyFee / monthly API-equivalent allowance.",
       "publishedAt": "2026-12-24T10:50:11.621Z",
       "builtin": true
     },
@@ -2398,38 +2307,10 @@
             "type": "multiplier",
             "value": 0.124158
           }
-        },
-        {
-          "match": "k3 256k",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.062078
-          }
-        },
-        {
-          "match": "k3.1 pro chart default",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.199659
-          }
-        },
-        {
-          "match": "k3.1 pro highspeed",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.271521
-          }
-        },
-        {
-          "match": "k3",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.124156
-          }
         }
       ],
       "asOf": "2026-12-19",
-      "notes": "2026-12-19: added four Kimi Max subscription coverage patterns from modeldial.com/en/subscriptions using fee/allowance multipliers — K3-256K (0.062078), K3 (0.124156), K3.1 Pro Chart default (0.199659), K3.1 Pro Highspeed (0.271521). Multipliers closely match the existing kimi-prefixed entries; the K3 Highspeed exclusion is retained and no fee/promo changes were needed.",
+      "notes": "2026-12-19: verified Kimi Max subscription coverage patterns from modeldial.com/en/subscriptions using fee/allowance multipliers (K3-256K, K3, K3.1 Pro, K3.1 Pro Highspeed); the K3 Highspeed exclusion is retained.",
       "publishedAt": "2026-12-19T09:34:14.198Z",
       "builtin": true
     },
@@ -2473,50 +2354,22 @@
           }
         },
         {
-          "match": "kimi k3",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.124247
-          }
-        },
-        {
-          "match": "k3 256k",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.062123
-          }
-        },
-        {
-          "match": "k3.1 pro chart default",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.199802
-          }
-        },
-        {
-          "match": "k3.1 pro highspeed",
-          "rule": {
-            "type": "multiplier",
-            "value": 0.271716
-          }
-        },
-        {
-          "match": "k3.2 flash",
+          "match": "kimi k3.2 flash",
           "rule": {
             "type": "multiplier",
             "value": 0.377717
           }
         },
         {
-          "match": "k3",
+          "match": "kimi k3",
           "rule": {
             "type": "multiplier",
-            "value": 0.124246
+            "value": 0.124247
           }
         }
       ],
       "asOf": "2026-12-24",
-      "notes": "2026-12-24: K3.2 Flash listed at $551.71/mo API-equivalent under the $208.39 tier fee gives 0.377717 (previously 0.124246 via the broad 'k3' rule); added a specific 'k3.2 flash' entry to override 'k3' (https://modeldial.com/en/subscriptions).",
+      "notes": "2026-12-24: K3.2 Flash listed at $551.71/mo API-equivalent under the $208.39 tier fee gives 0.377717 (previously 0.124247 via the broad 'kimi k3' rule); added a specific 'kimi k3.2 flash' entry ahead of 'kimi k3' (https://modeldial.com/en/subscriptions).",
       "publishedAt": "2026-12-24T10:50:11.621Z",
       "builtin": true
     },

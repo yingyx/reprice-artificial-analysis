@@ -342,6 +342,33 @@ function formatPullRequestBody(baseDoc, nextDoc, summary = [], runUrl = '') {
   return body;
 }
 
+function collectResultFiles(dir) {
+  const results = new Map();
+  const record = (file, full) => {
+    if (!file.endsWith('.json')) return;
+    const id = file.slice(0, -5);
+    results.set(id, results.has(id) ? null : full);
+  };
+  const scan = folder => {
+    if (!fs.existsSync(folder)) return;
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      const full = path.join(folder, entry.name);
+      if (entry.isDirectory() && entry.name.startsWith('pricing-result-')) {
+        scan(full);
+      } else if (entry.isFile()) {
+        record(entry.name, full);
+      }
+    }
+  };
+  scan(path.join(dir, 'results'));
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name.startsWith('pricing-result-')) {
+      scan(path.join(dir, entry.name));
+    }
+  }
+  return results;
+}
+
 function main(mode, dir) {
   const pendingFile = path.join(dir, 'pending.json');
   if (mode === 'pending') {
@@ -351,15 +378,7 @@ function main(mode, dir) {
   if (mode !== 'collect') throw new Error('Expected pending or collect');
   const plan = readJson(path.join(dir, 'plan.json'));
   const pending = readJson(pendingFile, {});
-  const dirs = fs.readdirSync(dir, { withFileTypes: true }).filter(entry => entry.isDirectory() && entry.name.startsWith('pricing-result-'));
-  const results = new Map();
-  for (const folder of dirs) {
-    for (const file of fs.readdirSync(path.join(dir, folder.name)).filter(name => name.endsWith('.json'))) {
-      const id = file.slice(0, -5);
-      const full = path.join(dir, folder.name, file);
-      results.set(id, results.has(id) ? null : full);
-    }
-  }
+  const results = collectResultFiles(dir);
   const baseDoc = readJson('data/sources.json');
   const result = planUpdates(baseDoc, plan, pending, id => {
     const file = results.get(id);
@@ -388,5 +407,5 @@ function main(mode, dir) {
   }
 }
 
-module.exports = { planUpdates, formatPullRequestBody };
+module.exports = { planUpdates, formatPullRequestBody, collectResultFiles };
 if (require.main === module) main(process.argv[2], process.argv[3]);

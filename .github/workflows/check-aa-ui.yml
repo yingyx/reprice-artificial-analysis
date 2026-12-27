@@ -253,6 +253,10 @@ jobs:
             echo '::warning::Confirmed AA UI issues remain; identical repair target was already attempted in the past 48 hours.'
             exit 0
           fi
+          if [[ "$GATE_SKIP" == 'no-evidence' ]]; then
+            echo "::warning::Confirmed AA UI issues remain (${SUPPORTED_REGRESSIONS:-0} supported, ${COVERAGE_GAPS:-0} unregistered), but none have matching inline evidence for automatic repair."
+            exit 0
+          fi
           if [[ "${SUPPORTED_REGRESSIONS:-0}" == '0' ]]; then
             echo "::notice::All supported AA charts passed; ${COVERAGE_GAPS:-0} unregistered evaluation chart(s) lack inline evidence for automatic support."
             exit 0

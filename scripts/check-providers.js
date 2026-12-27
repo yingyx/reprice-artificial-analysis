@@ -87,21 +87,31 @@ function plannedBatches(records) {
   return batches;
 }
 
-function matchPatternRule(profile, label) {
+function matchPatternRule(profile, label, provider) {
   const entries = profile?.nameIncludes || [];
-  const exact = modelKey(label);
-  const byExact = entries.find(entry => !entry.match.startsWith('/') && modelKey(entry.match) === exact);
-  if (byExact) return byExact;
-  const target = matchKey(label);
-  return entries.find(entry => !entry.match.startsWith('/') && target.includes(matchKey(entry.match))) || null;
+  const candidates = [label];
+  if (provider?.table && !matchKey(label).startsWith(matchKey(provider.table))) {
+    candidates.push(provider.table + ' ' + label);
+  }
+  for (const candidate of candidates) {
+    const exact = modelKey(candidate);
+    const byExact = entries.find(entry => !entry.match.startsWith('/') && modelKey(entry.match) === exact);
+    if (byExact) return byExact;
+  }
+  for (const candidate of candidates) {
+    const target = matchKey(candidate);
+    const bySubstring = entries.find(entry => !entry.match.startsWith('/') && target.includes(matchKey(entry.match)));
+    if (bySubstring) return bySubstring;
+  }
+  return null;
 }
 
-function allowanceCalculations(table, profile) {
+function allowanceCalculations(table, profile, provider) {
   if (table?.currency !== '$' || !(table.fee > 0)) return null;
   return Object.fromEntries(Object.entries(table.models).flatMap(([key, row]) => {
     const monthlyUsd = monthly(row, 'usd');
     if (!monthlyUsd) return [];
-    const hit = matchPatternRule(profile, row.model);
+    const hit = matchPatternRule(profile, row.model, provider);
     const current = hit?.rule;
     return [[key, {
       monthlyUsd,
@@ -164,7 +174,7 @@ function buildAgentTask(record) {
           });
         }
       } else {
-        const hit = matchPatternRule(profile, row.model);
+        const hit = matchPatternRule(profile, row.model, evidence.provider);
         changes.push({
           action: 'info',
           model: row.model,
@@ -301,7 +311,7 @@ async function prepare({ providers, sources, checkpoints = {}, pending = {}, for
         dependencies?.parsed, effectiveRates]) : null,
       profile: activeProfile,
       evidence: {
-        provider, table, calculations: allowanceCalculations(table, activeProfile), additional,
+        provider, table, calculations: allowanceCalculations(table, activeProfile, provider), additional,
         official: dependencies?.parsed, officialUrls: optional[provider.group]?.urls,
         errors: [...errors, ...(dependencies?.errors || [])], brief, runStartedAt: now
       }

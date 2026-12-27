@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { prepare, buildAgentTask } = require('../scripts/check-providers');
-const { modelDial, monthlyCredits, googleRates } = require('../scripts/provider-evidence');
+const { modelDial, monthlyCredits, googleCoverage, googleRates } = require('../scripts/provider-evidence');
 const { estimateSource } = require('../scripts/source-estimates');
 
 const url = 'https://modeldial.com/en/subscriptions';
@@ -182,6 +182,53 @@ async function test() {
     ['info', 'Sonnet 5.5', false]
   ]);
   assert.equal(googleTask.evidence.relatedPatterns, undefined, 'managed-only changes do not pull unrelated patterns');
+
+  // ModelDial "Chart default" badge stripping & brand-prefix matching
+  const badgeHtml = table([
+    ['Monthly allowance', 'Pro $20 / mo'],
+    ['Opus 5.6 Chart default', quota(838.2)],
+    ['Sonnet 5.5', quota(1241)]
+  ], 'aria-label="Claude allowances, monthly"');
+  const claudeParsed = modelDial(badgeHtml, { table: 'Claude', tier: 'Pro' });
+  assert.equal(claudeParsed.models.opus56.model, 'Opus 5.6', 'Chart default suffix stripped from model label and key');
+  const claudeProvider = { sourceId: 'claude-pro', group: 'claude', table: 'Claude', tier: 'Pro', label: 'Claude Pro', pages: [{ url }] };
+  const claudeProfile = {
+    id: 'claude-pro', name: 'Claude Pro', kind: 'subscription', monthlyFee: 20,
+    manualRatio: 0.02386, defaultRule: { type: 'multiplier', value: 0.02386 }, rules: {},
+    nameIncludes: [
+      { match: 'claude opus 5.6', rule: { type: 'multiplier', value: 0.02386 } },
+      { match: 'claude sonnet 5.5', rule: { type: 'multiplier', value: 0.016116 } }
+    ]
+  };
+  const [claudeRecord] = (await prepare({
+    providers: [claudeProvider],
+    sources: { sources: [claudeProfile] },
+    fetchText: async () => badgeHtml
+  })).records;
+  const claudeTask = buildAgentTask(claudeRecord);
+  assert.equal(claudeTask.evidence.unchangedCount, 2, 'short-name Claude rows match existing claude-prefixed rules');
+  assert.deepEqual(claudeTask.evidence.changes, []);
+
+  // googleCoverage handles unversioned Gemini Hydrogen/Carbon names & googleEstimate accepts direct USD even without coverage
+  const unversionedCoverageHtml = table([
+    ['Model', 'Free & Google AI Plus', 'Google AI Pro', 'Google AI Ultra', 'Enterprise'],
+    ['Gemini Carbon', '❌', '✅ †', '✅', '✅'],
+    ['Gemini Hydrogen', '✅', '✅', '✅', '✅']
+  ]);
+  assert.deepEqual(googleCoverage(unversionedCoverageHtml), {
+    gemini4hydrogen: { pro: true, ultra: true },
+    gemini4carbon: { pro: true, ultra: true }
+  });
+  const directWithoutCoverage = estimateSource(google, {
+    fee: 19.99,
+    models: {
+      gemini4hydrogen: { period: 'month', usd: 455.56 },
+      gemini4carbon: { period: 'month', usd: 151.67 }
+    }
+  }, { coverage: null, rates });
+  assert.equal(directWithoutCoverage.complete, true, 'direct ModelDial USD completes even if coverage table is unavailable');
+  assert.equal(directWithoutCoverage.profile.nameIncludes.length, 2);
+
   console.log('provider evidence tests passed');
 }
 

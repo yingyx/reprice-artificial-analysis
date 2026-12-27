@@ -47,8 +47,9 @@ Rules:
 - Use the observed tier fee and per-model usable monthly API-equivalent
   allowance (`monthlyFee / allowance`, weekly × 52/12, shared monthly pool as
   published, no extra tier scaling; values > 1 are valid).
-- Strip UI badges when writing pattern `match` strings (e.g. `New`, `Limited
-  regions`, `Limited time`, `(latest)`, `(exp)`).
+- Strip UI badges when writing pattern `match` strings (e.g. `New`, `Chart
+  default`, `Limited regions`, `Limited time`, `(latest)`, `(exp)`), and keep
+  the preset's existing brand-prefix convention (e.g. `claude ...`, `kimi ...`).
 - Preserve rules and dated valuation overlays for `managedModels` (applied
   deterministically before this task).
 - Use a confirmed end date for promotions. Keep an explicit `exclude` when a

@@ -95,22 +95,22 @@ function codexEstimate(profile, models, official) {
 }
 
 function googleEstimate(profile, models, official) {
-  if (!official?.coverage) return false;
   const tier = profile.id === 'google-ai-pro' ? 'pro' : 'ultra';
   let complete = true;
   for (const label of GOOGLE_MODELS) {
     const key = modelKey(label);
-    if (official.coverage[key]?.[tier] === false) {
+    const covered = official?.coverage?.[key]?.[tier];
+    if (covered === false) {
       installRules(profile, label, null);
-      continue;
-    }
-    if (official.coverage[key]?.[tier] !== true) {
-      complete = false;
       continue;
     }
     const direct = monthly(models[key], 'usd');
     if (direct) {
       installRules(profile, label, rule(profile, label, direct, 'published', 'ModelDial published API-equivalent allowance'));
+      continue;
+    }
+    if (covered !== true) {
+      complete = false;
       continue;
     }
     const tokens = monthly(models[key], 'millionTokens');

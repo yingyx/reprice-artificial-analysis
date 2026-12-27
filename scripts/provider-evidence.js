@@ -47,6 +47,12 @@ function modelDialRecord(text, header, poolPeriod) {
   };
 }
 
+function cleanModelDialLabel(text) {
+  return String(text || '')
+    .replace(/\s*(?:Chart default|图表默认)\s*$/i, '')
+    .trim();
+}
+
 function modelDial(html, provider) {
   const table = tables(html).find(item => item.wrapper
     .includes('aria-label="' + provider.table + ' allowances,'));
@@ -61,9 +67,10 @@ function modelDial(html, provider) {
   const models = {};
   for (const row of rows) {
     if (row.length !== header.length || !row[0]) return null;
-    const key = modelKey(row[0]);
+    const model = cleanModelDialLabel(row[0]);
+    const key = modelKey(model);
     if (!key || Object.hasOwn(models, key)) return null;
-    models[key] = { model: row[0], ...modelDialRecord(row[col], header[0], provider.poolPeriod) };
+    models[key] = { model, ...modelDialRecord(row[col], header[0], provider.poolPeriod) };
   }
   return { fee, currency, models };
 }
@@ -145,8 +152,12 @@ function googleCoverage(html) {
   const pro = table.rows[0].findIndex(cell => /Google AI Pro/i.test(cell));
   const ultra = table.rows[0].findIndex(cell => /Google AI Ultra/i.test(cell));
   const coverage = {};
-  for (const model of ['Gemini 4 Hydrogen', 'Gemini 4 Carbon']) {
-    const row = table.rows.find(row => modelKey(row[0]) === modelKey(model));
+  for (const [model, aliases] of [
+    ['Gemini 4 Hydrogen', ['Gemini 4 Hydrogen', 'Gemini Hydrogen']],
+    ['Gemini 4 Carbon', ['Gemini 4 Carbon', 'Gemini Carbon']]
+  ]) {
+    const keys = new Set(aliases.map(modelKey));
+    const row = table.rows.find(row => keys.has(modelKey(row[0])));
     if (pro < 0 || ultra < 0 || !row || ![row[pro], row[ultra]].every(cell => /[✅❌]/u.test(cell || ''))) return null;
     coverage[modelKey(model)] = { pro: row[pro].includes('✅'), ultra: row[ultra].includes('✅') };
   }
