@@ -1123,6 +1123,13 @@
           }
         },
         {
+          "match": "kimi k3.2 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.666667
+          }
+        },
+        {
           "match": "kimi k3",
           "rule": {
             "type": "multiplier",
@@ -1606,9 +1613,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-24",
-      "notes": "2026-12-24: Tencent Hy4.1 Flash ($15/mo effective usage, $10/$15 = 0.667) added as \"hy4.1 flash\" at 0.667 ahead of the broader \"hy4\" 0.5 rule. $10 GOAT fee and the undated MiniMax M3 50% promo ($47, 0.213) unchanged; sources https://commandcode.ai/docs/plans/goat and https://commandcode.ai/pricing.",
-      "publishedAt": "2026-12-24T10:50:11.621Z",
+      "asOf": "2026-12-28",
+      "notes": "2026-12-28: Kimi K3.2 Flash bills at $15/month usable allowance (10/15 = 0.666667), inserted ahead of the broader 'kimi k3' 0.5 rule; Gemini 3.8/3.7 Flash $40-through-Dec-31 overlays and the undated MiniMax M3 0.213 offer are unchanged. Sources: https://commandcode.ai/docs/plans/goat, https://commandcode.ai/pricing.",
+      "publishedAt": "2026-12-28T12:13:55.490Z",
       "builtin": true
     },
     {
@@ -2302,6 +2309,13 @@
           }
         },
         {
+          "match": "kimi k3.2 flash",
+          "rule": {
+            "type": "multiplier",
+            "value": 0.377438
+          }
+        },
+        {
           "match": "kimi k3",
           "rule": {
             "type": "multiplier",
@@ -2309,9 +2323,9 @@
           }
         }
       ],
-      "asOf": "2026-12-19",
-      "notes": "2026-12-19: verified Kimi Max subscription coverage patterns from modeldial.com/en/subscriptions using fee/allowance multipliers (K3-256K, K3, K3.1 Pro, K3.1 Pro Highspeed); the K3 Highspeed exclusion is retained.",
-      "publishedAt": "2026-12-19T09:34:14.198Z",
+      "asOf": "2026-12-27",
+      "notes": "2026-12-27: K3.2 Flash ($275.86/mo API-equivalent) yields 0.377438 vs inherited kimi k3 0.124158; fee $104.12 unchanged. Source: https://modeldial.com/en/subscriptions.",
+      "publishedAt": "2026-12-27T10:39:13.791Z",
       "builtin": true
     },
     {
@@ -2357,7 +2371,7 @@
           "match": "kimi k3.2 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.377717
+            "value": 0.377721
           }
         },
         {
@@ -2368,9 +2382,9 @@
           }
         }
       ],
-      "asOf": "2026-12-24",
-      "notes": "2026-12-24: K3.2 Flash listed at $551.71/mo API-equivalent under the $208.39 tier fee gives 0.377717 (previously 0.124247 via the broad 'kimi k3' rule); added a specific 'kimi k3.2 flash' entry ahead of 'kimi k3' (https://modeldial.com/en/subscriptions).",
-      "publishedAt": "2026-12-24T10:50:11.621Z",
+      "asOf": "2026-12-27",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Kimi tier Ultra. Monthly fee $208.392296. Per-model API-equivalent USD per month: K3.2 Flash $551.71, K3-256K $3354.48, K3 $1677.24, K3.1 Pro $1042.98, K3.1 Pro Highspeed $766.94. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-12-27T10:39:13.791Z",
       "builtin": true
     },
     {
