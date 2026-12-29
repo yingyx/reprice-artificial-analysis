@@ -291,14 +291,14 @@
           "match": "subq savant 1.4",
           "rule": {
             "type": "multiplier",
-            "value": 0.333333
+            "value": 0.166667
           }
         },
         {
           "match": "subq savant 1.5",
           "rule": {
             "type": "multiplier",
-            "value": 0.333333
+            "value": 0.166667
           }
         }
       ],
@@ -314,9 +314,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-24",
-      "notes": "2026-12-24: added subq savant 1.4/1.5 (10/30 = 0.333333) and hy4.1 flash (10/100 = 0.1, inserted ahead of broader hy4 0.167); unlimited Beam/Iceman contributor rows omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go; additional 50%-off/bundle signals are subscription payment discounts, not per-model AA multipliers.",
-      "publishedAt": "2026-12-24T10:50:11.621Z",
+      "asOf": "2026-12-29",
+      "notes": "2026-12-29: SubQ Savant 1.4 and SubQ Savant 1.5 (New/Limited regions badges stripped) now show a $60 monthly allowance on the $10 Go tier, lowering their multipliers from 0.333333 to 0.166667; unlimited/free Contributor rows omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go.",
+      "publishedAt": "2026-12-29T11:30:57.249Z",
       "builtin": true
     },
     {
@@ -1923,21 +1923,21 @@
           "match": "subq savant 1.4",
           "rule": {
             "type": "multiplier",
-            "value": 0.333333
+            "value": 0.166667
           }
         },
         {
           "match": "subq savant 1.5",
           "rule": {
             "type": "multiplier",
-            "value": 0.333333
+            "value": 0.166667
           }
         }
       ],
       "promos": [],
-      "asOf": "2026-12-24",
-      "notes": "2026-12-24: added SubQ Savant 1.4 and 1.5 at 0.333333x ($40/$120 monthly) and raised Hy4.1 flash to 0.2x ($40/$200 monthly, previously 0.166667x via hy4); fee unchanged at $40. Unlimited Contributor rows omitted; sources https://opencode.ai/go, https://opencode.ai/docs/go.",
-      "publishedAt": "2026-12-24T10:50:11.621Z",
+      "asOf": "2026-12-29",
+      "notes": "As of 2026-12-29, SubQ Savant 1.4 and 1.5 (Limited regions; $240/mo API-equivalent) fell from 0.333333x to 0.166667x on the $40/mo Go Plus tier; unlimited free Contributor models omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go.",
+      "publishedAt": "2026-12-29T11:30:57.249Z",
       "builtin": true
     },
     {
@@ -2312,7 +2312,7 @@
           "match": "kimi k3.2 flash",
           "rule": {
             "type": "multiplier",
-            "value": 0.377438
+            "value": 0.377444
           }
         },
         {
@@ -2323,9 +2323,9 @@
           }
         }
       ],
-      "asOf": "2026-12-27",
-      "notes": "2026-12-27: K3.2 Flash ($275.86/mo API-equivalent) yields 0.377438 vs inherited kimi k3 0.124158; fee $104.12 unchanged. Source: https://modeldial.com/en/subscriptions.",
-      "publishedAt": "2026-12-27T10:39:13.791Z",
+      "asOf": "2026-12-29",
+      "notes": "ModelDial third-party estimate from https://modeldial.com/en/subscriptions, Kimi tier Max. Monthly fee $104.121669. Per-model API-equivalent USD per month: K3.2 Flash $275.86, K3-256K $1677.24, K3 $838.62, K3.1 Pro $521.49, K3.1 Pro Highspeed $383.47. Weekly allowances were converted by 52/12. Monthly pools were used as published. Multipliers divide the monthly fee by the applicable allowance. Shared allowances cannot be added. Realized value depends on workload, caching, and short-window quotas.",
+      "publishedAt": "2026-12-29T11:30:57.249Z",
       "builtin": true
     },
     {
