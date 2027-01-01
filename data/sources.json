@@ -241,7 +241,7 @@
           "match": "hy4",
           "rule": {
             "type": "multiplier",
-            "value": 0.167
+            "value": 0.666667
           }
         },
         {
@@ -312,9 +312,9 @@
           "endsAt": null
         }
       ],
-      "asOf": "2026-12-29",
-      "notes": "2026-12-29: SubQ Savant 1.4 and SubQ Savant 1.5 (New/Limited regions badges stripped) now show a $60 monthly allowance on the $10 Go tier, lowering their multipliers from 0.333333 to 0.166667; unlimited/free Contributor rows omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go.",
-      "publishedAt": "2026-12-29T11:30:57.249Z"
+      "asOf": "2026-12-31",
+      "notes": "2026-12-31: Hy4 allowance is $15/mo against the $10 Go fee (10/15 = 0.666667, up from 0.167), so the hy4 nameIncludes multiplier was updated; Beam Contributor (unlimited/limited regions) and Iceman Contributor (free/unlimited) were omitted, and the glm-5.3-flash ordering guard was retained. Sources: https://opencode.ai/go, https://opencode.ai/docs/go.",
+      "publishedAt": "2026-12-31T11:27:50.559Z"
     },
     {
       "id": "codex-plus",
@@ -1860,7 +1860,7 @@
           "match": "hy4",
           "rule": {
             "type": "multiplier",
-            "value": 0.166667
+            "value": 0.666667
           }
         },
         {
@@ -1920,9 +1920,9 @@
         }
       ],
       "promos": [],
-      "asOf": "2026-12-29",
-      "notes": "As of 2026-12-29, SubQ Savant 1.4 and 1.5 (Limited regions; $240/mo API-equivalent) fell from 0.333333x to 0.166667x on the $40/mo Go Plus tier; unlimited free Contributor models omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go.",
-      "publishedAt": "2026-12-29T11:30:57.249Z"
+      "asOf": "2026-12-31",
+      "notes": "2026-12-31: Hy4's monthly allowance ($60 vs $40 fee) gives a 0.666667 multiplier, updated from 0.166667 (now equal to defaultRule); unlimited contributor rows (Beam, Iceman) omitted. Sources: https://opencode.ai/go, https://opencode.ai/docs/go.",
+      "publishedAt": "2026-12-31T11:27:50.559Z"
     },
     {
       "id": "google-ai-pro",
